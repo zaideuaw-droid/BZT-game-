@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="ar">
 <head>
@@ -227,7 +225,6 @@
     </div>
 
     <script>
-        // ================= الترجمة الكاملة للواجهة والأزرار =================
         const LANGS = {
             darija: {
                 hit: "ضرب", rob: "سرقة", drive: "سيارة", clan: "الكلان", coinsBtn: "Coins +",
@@ -281,6 +278,496 @@
                 clanSub: "Elige uno de estos 3 clanes para tener bots aliados",
                 join: "Unirse", joined: "¡Te uniste al clan! Los bots te ayudan",
                 close: "Cerrar", needGuards: "¡Elimina a los guardias antes de robar!",
-                robCash: "¡Robaste +100 💵
+                robCash: "¡Robaste +100 💵!", robCoins: "¡Robaste +10 🪙!",
+                respawn: "¡Sin vida! Reapareciendo..."
+            },
+            tr: {
+                hit: "Vur", rob: "Çal", drive: "Araba", clan: "Klan", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Bir Coins paketi seç",
+                buyBtn: "Coins Al ✓", bought: "+{n} Coins eklendi 🪙!",
+                clanTitle: "🛡️ Klan ve Botlar",
+                clanSub: "Sana yardım edecek bot takım arkadaşları için 3 klandan birini seç",
+                join: "Katıl", joined: "Klana katıldın! Botlar yardım ediyor",
+                close: "Kapat", needGuards: "Çalmadan önce korumaları yen!",
+                robCash: "+100 💵 çalındı!", robCoins: "+10 🪙 çalındı!",
+                respawn: "Can bitti! Yeniden doğuyorsun..."
+            }
+        };
+
+        let curLang = 'darija';
+        function applyLanguage(code) {
+            curLang = code;
+            const t = LANGS[code] || LANGS.darija;
+            document.getElementById('lbl-hit').innerText = t.hit;
+            document.getElementById('lbl-rob').innerText = t.rob;
+            document.getElementById('lbl-drive').innerText = t.drive;
+            document.getElementById('lbl-clan').innerText = t.clan;
+            document.getElementById('lbl-coins-btn').innerText = t.coinsBtn;
+            document.getElementById('lbl-coins-title').innerText = t.coinsTitle;
+            document.getElementById('lbl-coins-sub').innerText = t.coinsSub;
+            document.getElementById('lbl-buy-btn').innerText = t.buyBtn;
+            document.getElementById('lbl-coins-close').innerText = t.close;
+            document.getElementById('lbl-clan-title').innerText = t.clanTitle;
+            document.getElementById('lbl-clan-sub').innerText = t.clanSub;
+            document.getElementById('lbl-join-1').innerText = t.join;
+            document.getElementById('lbl-join-2').innerText = t.join;
+            document.getElementById('lbl-join-3').innerText = t.join;
+            document.getElementById('lbl-close').innerText = t.close;
+        }
+
+        function notify(msg) {
+            const el = document.getElementById('banner');
+            el.innerText = msg;
+            el.style.display = 'block';
+            clearTimeout(notify._t);
+            notify._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+        }
+
+        const WEAPONS = [
+            { label: "W1 (15)", dmg: 15 },
+            { label: "W2 (20)", dmg: 20 },
+            { label: "W3 (50)", dmg: 50 }
+        ];
+
+        let state = {
+            email: "",
+            hp: 100,
+            cash: 500,
+            coins: 50,
+            weapIdx: 0,
+            clan: null,
+            x: 0,
+            z: 0
+        };
+
+        function switchAuthView(forgot) {
+            document.getElementById('login-view').style.display = forgot ? 'none' : 'block';
+            document.getElementById('forgot-view').style.display = forgot ? 'block' : 'none';
+        }
+
+        function handleReset() {
+            const em = document.getElementById('forgot-email').value.trim();
+            const pw = document.getElementById('forgot-pass').value;
+            if (!em || !pw) return notify("عمر الإيميل والكود الجديد");
+            localStorage.setItem("bzt_code_" + em, pw);
+            notify("تبدل الكود بنجاح ✓");
+            switchAuthView(false);
+        }
+
+        function handleLogin() {
+            const em = document.getElementById('login-email').value.trim();
+            const pw = document.getElementById('login-pass').value;
+            if (!em || !pw) return notify("دخل الإيميل والكود السري");
+
+            const savedCode = localStorage.getItem("bzt_code_" + em);
+            if (savedCode && savedCode !== pw) return notify("الكود غالط! جرب Oublié le code");
+            localStorage.setItem("bzt_code_" + em, pw);
+
+            const savedState = localStorage.getItem("bzt_state_" + em);
+            if (savedState) {
+                state = Object.assign(state, JSON.parse(savedState));
+            }
+            state.email = em;
+
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('hud').style.display = 'flex';
+            document.getElementById('action-pad').style.display = 'flex';
+            document.getElementById('joystick-area').style.display = 'block';
+
+            syncHud();
+            startWorld();
+        }
+
+        function syncHud() {
+            document.getElementById('hud-hp').innerText = Math.max(0, Math.round(state.hp));
+            document.getElementById('hud-cash').innerText = state.cash;
+            document.getElementById('hud-coins').innerText = state.coins;
+            document.getElementById('hud-weap').innerText = WEAPONS[state.weapIdx].label;
+            if (state.email) {
+                localStorage.setItem("bzt_state_" + state.email, JSON.stringify(state));
+            }
+        }
+
+        function switchWeapon() {
+            state.weapIdx = (state.weapIdx + 1) % WEAPONS.length;
+            syncHud();
+        }
+
+        function openCoinsModal() { document.getElementById('coins-modal').style.display = 'flex'; }
+        function closeCoinsModal() { document.getElementById('coins-modal').style.display = 'none'; }
+
+        function confirmCoins() {
+            const amount = parseInt(document.getElementById('coin-pack').value, 10) || 100;
+            state.coins += amount;
+            syncHud();
+            closeCoinsModal();
+            notify(LANGS[curLang].bought.replace("{n}", amount));
+        }
+
+        function openClan() { document.getElementById('clan-modal').style.display = 'flex'; }
+        function closeClan() { document.getElementById('clan-modal').style.display = 'none'; }
+
+        function joinClan(clanName) {
+            state.clan = clanName;
+            syncHud();
+            spawnAllyBots();
+            closeClan();
+            notify(LANGS[curLang].joined);
+        }
+
+        let scene, camera, renderer, player;
+        let shops = [], guards = [], allyBots = [], cars = [];
+        let nearbyShop = null, nearbyCar = null, drivingCar = null;
+        let keys = {}, joyDir = { x: 0, z: 0 };
+
+        function makeChar(headHex, bodyHex) {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 1.8, 0.8),
+                new THREE.MeshLambertMaterial({ color: bodyHex })
+            );
+            body.position.y = 0.9;
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.9, 0.9, 0.9),
+                new THREE.MeshLambertMaterial({ color: headHex })
+            );
+            head.position.y = 2.25;
+            g.add(body, head);
+            return g;
+        }
+
+        function addGuard(x, z, shopObj) {
+            const mesh = makeChar(0x1e293b, 0xdc2626);
+            mesh.position.set(x, 0, z);
+            scene.add(mesh);
+            guards.push({ mesh, hp: 60, shop: shopObj, hitTimer: 0 });
+        }
+
+        function spawnAllyBots() {
+            allyBots.forEach(b => scene.remove(b.mesh));
+            allyBots = [];
+            if (!state.clan || !scene) return;
+
+            const offsets = [[-3, -2], [3, -2]];
+            offsets.forEach(([ox, oz]) => {
+                const mesh = makeChar(0x38bdf8, 0x16a34a);
+                mesh.position.set(player.position.x + ox, 0, player.position.z + oz);
+                scene.add(mesh);
+                allyBots.push({ mesh, ox, oz, atkTimer: 0 });
+            });
+        }
+
+        function addShop(x, z, colorHex, rewardType) {
+            const group = new THREE.Group();
+            const wall = new THREE.Mesh(
+                new THREE.BoxGeometry(10, 7, 10),
+                new THREE.MeshLambertMaterial({ color: colorHex })
+            );
+            wall.position.y = 3.5;
+
+            const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(2.8, 3.6, 0.2),
+                new THREE.MeshBasicMaterial({ color: 0x22c55e })
+            );
+            frame.position.set(0, 1.8, 5.05);
+
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(2.3, 3.3, 0.35),
+                new THREE.MeshBasicMaterial({ color: 0x0f172a })
+            );
+            door.position.set(0, 1.65, 5.12);
+
+            group.add(wall, frame, door);
+            group.position.set(x, 0, z);
+            scene.add(group);
+
+            const shopObj = { x, z, doorX: x, doorZ: z + 6.3, rewardType };
+            shops.push(shopObj);
+
+            addGuard(x - 2.4, z + 7.2, shopObj);
+            addGuard(x + 2.4, z + 7.2, shopObj);
+        }
+
+        function addCar(x, z, colorHex) {
+            const car = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(2.5, 0.95, 4.4),
+                new THREE.MeshLambertMaterial({ color: colorHex })
+            );
+            body.position.y = 0.65;
+            const roof = new THREE.Mesh(
+                new THREE.BoxGeometry(2.0, 0.75, 2.2),
+                new THREE.MeshLambertMaterial({ color: 0x1e293b })
+            );
+            roof.position.set(0, 1.4, -0.2);
+            car.add(body, roof);
+            car.position.set(x, 0, z);
+            scene.add(car);
+            cars.push(car);
+        }
+
+        function startWorld() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x7dd3fc);
+            scene.fog = new THREE.Fog(0x7dd3fc, 45, 165);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('game-canvas-wrap').appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+            sun.position.set(25, 45, 20);
+            scene.add(sun);
+
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(280, 280),
+                new THREE.MeshLambertMaterial({ color: 0x16a34a })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            scene.add(ground);
+
+            player = makeChar(0xfacc15, 0x2563eb);
+            player.position.set(state.x || 0, 0, state.z || 0);
+            scene.add(player);
+
+            addShop(-22, -22, 0x2563eb, 'cash');
+            addShop(24, -22, 0x7c3aed, 'coins');
+            addShop(-22, 24, 0xea580c, 'cash');
+            addShop(24, 24, 0x0d9488, 'coins');
+
+            addCar(8, -8, 0xef4444);
+            addCar(-9, 9, 0x3b82f6);
+            addCar(11, 14, 0xf59e0b);
+
+            if (state.clan) spawnAllyBots();
+
+            bindInputs();
+            loop();
+        }
+
+        function bindInputs() {
+            window.addEventListener('keydown', e => {
+                keys[e.key.toLowerCase()] = true;
+                if (e.code === 'Space') doAttack();
+                if (e.key.toLowerCase() === 'e') doRobbery();
+                if (e.key.toLowerCase() === 'f') doToggleCar();
+            });
+            window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+            const area = document.getElementById('joystick-area');
+            const stick = document.getElementById('joystick-stick');
+            let dragging = false;
+
+            area.addEventListener('touchstart', e => { dragging = true; moveStick(e.touches[0]); });
+            area.addEventListener('touchmove', e => {
+                if (!dragging) return;
+                e.preventDefault();
+                moveStick(e.touches[0]);
+            });
+            area.addEventListener('touchend', () => {
+                dragging = false;
+                joyDir = { x: 0, z: 0 };
+                stick.style.transform = 'translate(0px, 0px)';
+            });
+
+            function moveStick(touch) {
+                const rect = area.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = touch.clientX - cx;
+                let dy = touch.clientY - cy;
+                const maxR = 36;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                stick.style.transform = `translate(${dx}px, ${dy}px)`;
+                joyDir.x = dx / maxR;
+                joyDir.z = dy / maxR;
+            }
+        }
+
+        function doAttack() {
+            const dmg = WEAPONS[state.weapIdx].dmg;
+            for (let i = guards.length - 1; i >= 0; i--) {
+                const g = guards[i];
+                if (player.position.distanceTo(g.mesh.position) < 4.5) {
+                    g.hp -= dmg;
+                    if (g.hp <= 0) {
+                        scene.remove(g.mesh);
+                        guards.splice(i, 1);
+                        state.cash += 25;
+                        syncHud();
+                        notify("+25 💵");
+                    }
+                }
+            }
+        }
+
+        function doRobbery() {
+            if (!nearbyShop) return;
+            const aliveHere = guards.some(g => g.shop === nearbyShop);
+            if (aliveHere) {
+                return notify(LANGS[curLang].needGuards);
+            }
+            if (nearbyShop.rewardType === 'cash') {
+                state.cash += 100;
+                notify(LANGS[curLang].robCash);
+            } else {
+                state.coins += 10;
+                notify(LANGS[curLang].robCoins);
+            }
+            syncHud();
+
+            const target = nearbyShop;
+            setTimeout(() => {
+                if (!guards.some(g => g.shop === target)) {
+                    addGuard(target.x - 2.2, target.z + 7.2, target);
+                    addGuard(target.x + 2.2, target.z + 7.2, target);
+                }
+            }, 18000);
+        }
+
+        function doToggleCar() {
+            if (drivingCar) {
+                drivingCar = null;
+                player.visible = true;
+                player.position.x += 2.2;
+            } else if (nearbyCar) {
+                drivingCar = nearbyCar;
+                player.visible = false;
+            }
+        }
+
+        function respawnPlayer() {
+            notify(LANGS[curLang].respawn);
+            state.hp = 100;
+            player.position.set(0, 0, 0);
+            syncHud();
+        }
+
+        const miniCanvas = document.getElementById('minimap');
+        const miniCtx = miniCanvas.getContext('2d');
+
+        function renderMinimap() {
+            miniCtx.clearRect(0, 0, 104, 104);
+            const span = 75;
+            const mapCoord = v => ((v + span) / (span * 2)) * 104;
+
+            shops.forEach(s => {
+                miniCtx.fillStyle = s.rewardType === 'cash' ? '#3b82f6' : '#a855f7';
+                miniCtx.fillRect(mapCoord(s.x) - 5, mapCoord(s.z) - 5, 10, 10);
+            });
+
+            guards.forEach(g => {
+                miniCtx.fillStyle = '#ef4444';
+                miniCtx.fillRect(mapCoord(g.mesh.position.x) - 2, mapCoord(g.mesh.position.z) - 2, 4, 4);
+            });
+
+            allyBots.forEach(b => {
+                miniCtx.fillStyle = '#38bdf8';
+                miniCtx.fillRect(mapCoord(b.mesh.position.x) - 2, mapCoord(b.mesh.position.z) - 2, 4, 4);
+            });
+
+            miniCtx.fillStyle = '#22c55e';
+            miniCtx.beginPath();
+            miniCtx.arc(mapCoord(player.position.x), mapCoord(player.position.z), 4, 0, Math.PI * 2);
+            miniCtx.fill();
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+
+            let mx = joyDir.x;
+            let mz = joyDir.z;
+            if (keys['w'] || keys['arrowup']) mz = -1;
+            if (keys['s'] || keys['arrowdown']) mz = 1;
+            if (keys['a'] || keys['arrowleft']) mx = -1;
+            if (keys['d'] || keys['arrowright']) mx = 1;
+
+            const spd = drivingCar ? 0.44 : 0.22;
+            if (mx !== 0 || mz !== 0) {
+                const len = Math.hypot(mx, mz);
+                const dx = (mx / len) * spd;
+                const dz = (mz / len) * spd;
+
+                if (drivingCar) {
+                    drivingCar.position.x += dx;
+                    drivingCar.position.z += dz;
+                    drivingCar.rotation.y = Math.atan2(dx, dz);
+                    player.position.copy(drivingCar.position);
+                } else {
+                    player.position.x += dx;
+                    player.position.z += dz;
+                    player.rotation.y = Math.atan2(dx, dz);
+                }
+                state.x = Math.round(player.position.x);
+                state.z = Math.round(player.position.z);
+            }
+
+            camera.position.set(player.position.x, player.position.y + 18, player.position.z + 22);
+            camera.lookAt(player.position);
+
+            nearbyShop = shops.find(s => Math.hypot(player.position.x - s.doorX, player.position.z - s.doorZ) < 4.5) || null;
+            document.getElementById('btn-rob').style.display = nearbyShop ? 'flex' : 'none';
+
+            nearbyCar = cars.find(c => player.position.distanceTo(c.position) < 4.2) || null;
+            document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
+
+            guards.forEach(g => {
+                if (g.hitTimer > 0) g.hitTimer--;
+                const d = g.mesh.position.distanceTo(player.position);
+                if (d < 12) {
+                    g.mesh.lookAt(player.position);
+                    if (d > 2.4) {
+                        const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
+                        g.mesh.position.addScaledVector(dir, 0.085);
+                    } else if (g.hitTimer === 0) {
+                        state.hp -= 10;
+                        g.hitTimer = 45;
+                        syncHud();
+                        if (state.hp <= 0) respawnPlayer();
+                    }
+                }
+            });
+
+            allyBots.forEach(bot => {
+                if (bot.atkTimer > 0) bot.atkTimer--;
+                const targetX = player.position.x + bot.ox;
+                const targetZ = player.position.z + bot.oz;
+                bot.mesh.position.x += (targetX - bot.mesh.position.x) * 0.08;
+                bot.mesh.position.z += (targetZ - bot.mesh.position.z) * 0.08;
+                bot.mesh.lookAt(player.position);
+
+                if (bot.atkTimer === 0) {
+                    for (let i = guards.length - 1; i >= 0; i--) {
+                        const g = guards[i];
+                        if (bot.mesh.position.distanceTo(g.mesh.position) < 5.5) {
+                            g.hp -= 15;
+                            bot.atkTimer = 35;
+                            if (g.hp <= 0) {
+                                scene.remove(g.mesh);
+                                guards.splice(i, 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+            });
+
+            renderMinimap();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
+
 
 
