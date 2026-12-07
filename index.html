@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BZT 3D WORLD - HARDCORE</title>
+    <title>BZT 3D WORLD - BANK HEIST</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
@@ -69,17 +68,23 @@
 
         /* أزرار الأكشن */
         #action-pad {
-            position: fixed; bottom: 26px; left: 20px; display: none; gap: 10px; z-index: 25;
+            position: fixed; bottom: 26px; left: 20px; display: none; gap: 10px; z-index: 25; align-items: center;
         }
         .circle-btn {
-            width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff;
+            width: 66px; height: 66px; border-radius: 50%; border: 2px solid #fff;
             color: #fff; font-weight: bold; font-size: 11px; cursor: pointer;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5); text-align: center; line-height: 1.15;
+        }
+        .action-pill-btn {
+            padding: 14px 18px; border-radius: 999px; border: 2px solid #fff;
+            color: #fff; font-weight: bold; font-size: 14px; cursor: pointer;
+            display: none; align-items: center; gap: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.55);
         }
         #btn-hit { background: #ef4444; }
-        #btn-enter { background: #10b981; display: none; }
-        #btn-rob { background: #f59e0b; display: none; }
+        #btn-enter { background: #10b981; }
+        #btn-rob { background: #f59e0b; color: #0f172a; }
         #btn-drive { background: #3b82f6; display: none; }
         #btn-exit { background: #64748b; display: none; }
 
@@ -175,8 +180,8 @@
     <!-- أزرار التحكم -->
     <div id="action-pad">
         <button class="circle-btn" id="btn-hit" onclick="doAttack()">🔥<span id="lbl-hit">ضرب</span></button>
-        <button class="circle-btn" id="btn-enter" onclick="enterShopMaze()">🚪<span id="lbl-enter">دخول</span></button>
-        <button class="circle-btn" id="btn-rob" onclick="doRobbery()">💰<span id="lbl-rob">سرقة</span></button>
+        <button class="action-pill-btn" id="btn-enter" onclick="enterShopMaze()">🏦 <span id="lbl-enter">ادخل للبنك</span></button>
+        <button class="action-pill-btn" id="btn-rob" onclick="doRobbery()">💰 <span id="lbl-rob">خذ النقود</span></button>
         <button class="circle-btn" id="btn-drive" onclick="doToggleCar()">🚗<span id="lbl-drive">سيارة</span></button>
         <button class="circle-btn" id="btn-exit" onclick="exitShopMaze()">↩️<span id="lbl-exit">خروج</span></button>
     </div>
@@ -209,18 +214,18 @@
     <div id="clan-modal" class="modal-overlay">
         <div class="modal-card">
             <h2 id="lbl-clan-title">🛡️ الكلان والروبوتات</h2>
-            <p id="lbl-clan-sub">تنبيه: إلى دخلتي الكلان غيعاونوك روبوتات، ولكن الحراس غيتكاثرو ويوليو 4 فكل محل!</p>
+            <p id="lbl-clan-sub">تنبيه: إلى دخلتي الكلان غيعاونوك روبوتات، ولكن الحراس غيتكاثرو ويوليو 4 فكل بنك!</p>
 
             <div class="clan-option">
-                <div><strong>🐺 BZT Wolves</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
+                <div><strong>🐺 BZT Wolves</strong><br><small style="color:#94a3b8;">مساعدة خفيفة / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('BZT Wolves')" id="lbl-join-1">انضمام</button>
             </div>
             <div class="clan-option">
-                <div><strong>🦁 Atlas Crew</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
+                <div><strong>🦁 Atlas Crew</strong><br><small style="color:#94a3b8;">مساعدة خفيفة / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('Atlas Crew')" id="lbl-join-2">انضمام</button>
             </div>
             <div class="clan-option">
-                <div><strong>🦅 Rabat Hawks</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
+                <div><strong>🦅 Rabat Hawks</strong><br><small style="color:#94a3b8;">مساعدة خفيفة / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('Rabat Hawks')" id="lbl-join-3">انضمام</button>
             </div>
 
@@ -232,81 +237,87 @@
         // ================= الترجمة =================
         const LANGS = {
             darija: {
-                hit: "ضرب", enter: "دخول", rob: "سرقة", drive: "سيارة", exit: "خروج",
+                hit: "ضرب", enter: "ادخل للبنك", rob: "خذ النقود", drive: "سيارة", exit: "خروج",
                 clan: "الكلان", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "ختار باقة الكوينز وعمر رصيدك",
                 buyBtn: "شراء الكوينز ✓", bought: "تزادو ليك {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
-                clanSub: "تنبيه: الحراس غيتكاثرو ويوليو 4 فكل محل!",
+                clanSub: "تنبيه: الحراس غيتكاثرو ويوليو 4 فكل بنك!",
                 join: "انضمام", joined: "دخلتي للكلان! الحراس تكاثرو دابا",
-                close: "إغلاق", needGuards: "خاصك تقتل الحراس كاملين عاد يبان زر الدخول!",
-                mazeHint: "وصل للبلاصة الخضراء وسط المتاهة باش تسرق!",
-                robCash: "سرقتي +150 💵 وتبدلات المتاهة!", robCoins: "سرقتي +20 🪙 وتبدلات المتاهة!",
+                close: "إغلاق", needGuards: "خاصك تقتل الحراس كاملين عاد يبان زر الدخول للبنك!",
+                guardDown: "طاح حارس! كمل الباقي باش تدخل للبنك",
+                mazeHint: "فوت الحيوطة فالمتاهة باش تلقى زر خذ النقود!",
+                robCash: "خديتي +200 💵 من البنك وتبدلات المتاهة!", robCoins: "خديتي +25 🪙 من البنك وتبدلات المتاهة!",
                 respawn: "قتلوك الحراس! رجعتي لبلاصتك"
             },
             ar: {
-                hit: "هجوم", enter: "دخول", rob: "سرقة", drive: "سيارة", exit: "خروج",
+                hit: "هجوم", enter: "ادخل للبنك", rob: "خذ النقود", drive: "سيارة", exit: "خروج",
                 clan: "الكلان", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "اختر باقة الكوينز وأضف الرصيد",
                 buyBtn: "شراء الكوينز ✓", bought: "تمت إضافة {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
-                clanSub: "تنبيه: سيتضاعف الحراس ويصبحون 4 عند كل متجر!",
+                clanSub: "تنبيه: سيتضاعف الحراس ويصبحون 4 عند كل بنك!",
                 join: "انضمام", joined: "انضممت للكلان! الحراس تضاعفوا الآن",
-                close: "إغلاق", needGuards: "اقضِ على جميع الحراس أولاً للدخول!",
-                mazeHint: "ابحث عن المنطقة الخضراء داخل المتاهة للسرقة!",
-                robCash: "سرقت +150 💵 وتغيرت خريطة المتاهة!", robCoins: "سرقت +20 🪙 وتغيرت خريطة المتاهة!",
+                close: "إغلاق", needGuards: "اقضِ على جميع الحراس أولاً للدخول للبنك!",
+                guardDown: "تم القضاء على حارس! أكمل البقية للدخول للبنك",
+                mazeHint: "تجاوز الجدران في المتاهة للوصول لزر خذ النقود!",
+                robCash: "أخذت +200 💵 وتغيرت خريطة المتاهة!", robCoins: "أخذت +25 🪙 وتغيرت خريطة المتاهة!",
                 respawn: "تم القضاء عليك! تمت إعادة إحيائك"
             },
             fr: {
-                hit: "Tirer", enter: "Entrer", rob: "Voler", drive: "Voiture", exit: "Sortir",
+                hit: "Tirer", enter: "Entrer dans la banque", rob: "Prendre l'argent", drive: "Voiture", exit: "Sortir",
                 clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Choisis un pack de Coins",
                 buyBtn: "Acheter Coins ✓", bought: "+{n} Coins ajoutés 🪙 !",
                 clanTitle: "🛡️ Clan & Bots",
-                clanSub: "Attention : les gardes vont se multiplier (4 par magasin) !",
+                clanSub: "Attention : les gardes vont se multiplier (4 par banque) !",
                 join: "Rejoindre", joined: "Clan rejoint ! Les gardes se sont multipliés",
                 close: "Fermer", needGuards: "Élimine tous les gardes avant d'entrer !",
-                mazeHint: "Trouve la zone verte dans le labyrinthe pour voler !",
-                robCash: "+150 💵 volés ! Le labyrinthe a changé !", robCoins: "+20 🪙 volés ! Le labyrinthe a changé !",
+                guardDown: "Garde éliminé ! Élimine les autres pour entrer",
+                mazeHint: "Traverse le labyrinthe 3D pour prendre l'argent !",
+                robCash: "+200 💵 pris ! Le labyrinthe a changé !", robCoins: "+25 🪙 pris ! Le labyrinthe a changé !",
                 respawn: "Éliminé par les gardes ! Réapparition..."
             },
             en: {
-                hit: "Fire", enter: "Enter", rob: "Steal", drive: "Car", exit: "Exit",
+                hit: "Fire", enter: "Enter Bank", rob: "Take Money", drive: "Car", exit: "Exit",
                 clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Select a Coins pack to top up",
                 buyBtn: "Buy Coins ✓", bought: "Added {n} Coins 🪙!",
                 clanTitle: "🛡️ Clan & Bots",
-                clanSub: "Warning: Guards will multiply to 4 at every shop!",
+                clanSub: "Warning: Guards will multiply to 4 at every bank!",
                 join: "Join", joined: "Joined clan! Guards multiplied!",
-                close: "Close", needGuards: "Defeat all guards before entering!",
-                mazeHint: "Reach the glowing green zone in the maze to steal!",
-                robCash: "Stole +150 💵! Maze layout changed!", robCoins: "Stole +20 🪙! Maze layout changed!",
+                close: "Close", needGuards: "Defeat all guards before entering the bank!",
+                guardDown: "Guard down! Defeat the rest to enter the bank",
+                mazeHint: "Pass the 3D maze walls to reach Take Money!",
+                robCash: "Took +200 💵! Maze layout changed!", robCoins: "Took +25 🪙! Maze layout changed!",
                 respawn: "Defeated by guards! Respawning..."
             },
             es: {
-                hit: "Disparar", enter: "Entrar", rob: "Robar", drive: "Coche", exit: "Salir",
+                hit: "Disparar", enter: "Entrar al banco", rob: "Tomar dinero", drive: "Coche", exit: "Salir",
                 clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Elige un paquete de Coins",
                 buyBtn: "Comprar Coins ✓", bought: "¡+{n} Coins añadidos 🪙!",
                 clanTitle: "🛡️ Clan y Bots",
-                clanSub: "¡Aviso: los guardias se multiplicarán a 4 por tienda!",
+                clanSub: "¡Aviso: los guardias se multiplicarán a 4 por banco!",
                 join: "Unirse", joined: "¡Te uniste al clan! ¡Más guardias!",
-                close: "Cerrar", needGuards: "¡Elimina a los guardias para entrar!",
-                mazeHint: "¡Llega a la zona verde del laberinto para robar!",
-                robCash: "¡+150 💵 robados! ¡El laberinto cambió!", robCoins: "¡+20 🪙 robados! ¡El laberinto cambió!",
+                close: "Cerrar", needGuards: "¡Elimina a los guardias para entrar al banco!",
+                guardDown: "¡Guardia eliminado! Derrota al resto",
+                mazeHint: "¡Pasa los muros del laberinto para tomar el dinero!",
+                robCash: "¡+200 💵 tomados! ¡El laberinto cambió!", robCoins: "¡+25 🪙 tomados! ¡El laberinto cambió!",
                 respawn: "¡Derrotado! Reapareciendo..."
             },
             tr: {
-                hit: "Ateş", enter: "Gir", rob: "Çal", drive: "Araba", exit: "Çık",
+                hit: "Ateş", enter: "Bankaya Gir", rob: "Parayı Al", drive: "Araba", exit: "Çık",
                 clan: "Klan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Bir Coins paketi seç",
                 buyBtn: "Coins Al ✓", bought: "+{n} Coins eklendi 🪙!",
                 clanTitle: "🛡️ Klan ve Botlar",
-                clanSub: "Uyarı: Korumalar çoğalıp her dükkanda 4 olacak!",
+                clanSub: "Uyarı: Korumalar çoğalıp her bankada 4 olacak!",
                 join: "Katıl", joined: "Klana katıldın! Korumalar çoğaldı",
-                close: "Kapat", needGuards: "Girmek için tüm korumaları yen!",
-                mazeHint: "Çalmak için labirentteki yeşil alana ulaş!",
-                robCash: "+150 💵 çalındı! Labirent değişti!", robCoins: "+20 🪙 çalındı! Labirent değişti!",
+                close: "Kapat", needGuards: "Bankaya girmek için tüm korumaları yen!",
+                guardDown: "Koruma yenildi! Bankaya girmek için diğerlerini yen",
+                mazeHint: "Parayı almak için 3D labirent duvarlarını geç!",
+                robCash: "+200 💵 alındı! Labirent değişti!", robCoins: "+25 🪙 alındı! Labirent değişti!",
                 respawn: "Yenildin! Yeniden doğuyorsun..."
             }
         };
@@ -342,7 +353,7 @@
             notify._t = setTimeout(() => { el.style.display = 'none'; }, 2700);
         }
 
-        // ================= محرك الموسيقى الحماسية الديناميكية (Web Audio) =================
+        // ================= محرك الموسيقى الحماسية الديناميكية =================
         let audioCtx = null, soundEnabled = true, isBattleMusic = false, musicStep = 0;
 
         function initAudio() {
@@ -374,7 +385,6 @@
 
         function playMusicBeat() {
             if (!audioCtx || !soundEnabled || audioCtx.state !== 'running') return;
-            // إيقاع حماسي ملي كتقرب من الحراس vs إيقاع هادئ فالتجول
             const battleNotes = [110, 110, 146.83, 130.81, 164.81, 146.83, 130.81, 98];
             const chillNotes  = [220, 0, 261.63, 0, 329.63, 0, 293.66, 0];
             const notes = isBattleMusic ? battleNotes : chillNotes;
@@ -471,7 +481,6 @@
             state.clan = clanName;
             syncHud();
             spawnAllyBots();
-            // تكاثر الحراس عند كل المحلات (4 حراس لكل محل!)
             shops.forEach(s => {
                 const currentGuards = guards.filter(g => g.shop === s);
                 while (currentGuards.length < 4) {
@@ -495,35 +504,35 @@
         let nearbyShop = null, nearbyCar = null, drivingCar = null;
         let keys = {}, joyDir = { x: 0, z: 0 };
 
-        // 4 تصاميم متاهات تتبدل فكل مرة كتسرق
+        // تصاميم متاهات داخل البنك كتبدل فكل مرة كتدخل
         const MAZE_LAYOUTS = [
             {
                 walls: [
-                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
-                    [-4, 6, 14, 1.5], [4, 0, 14, 1.5], [-4, -6, 14, 1.5]
+                    [0, -16, 28, 1.5], [0, 16, 28, 1.5], [-14, 0, 1.5, 32], [14, 0, 1.5, 32],
+                    [-4, 8, 18, 1.5], [4, 2, 18, 1.5], [-4, -4, 18, 1.5], [4, -10, 18, 1.5]
                 ],
-                goal: [7, -10]
+                goal: [-9, -13.5]
             },
             {
                 walls: [
-                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
-                    [-5, 3, 1.5, 18], [0, -3, 1.5, 18], [5, 3, 1.5, 18]
+                    [0, -16, 28, 1.5], [0, 16, 28, 1.5], [-14, 0, 1.5, 32], [14, 0, 1.5, 32],
+                    [-6, 4, 1.5, 22], [0, -4, 1.5, 22], [6, 4, 1.5, 22]
                 ],
-                goal: [8.5, 10]
+                goal: [10, 12]
             },
             {
                 walls: [
-                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
-                    [0, 7, 16, 1.5], [-7, 0, 1.5, 14], [7, 0, 1.5, 14], [0, -7, 10, 1.5]
+                    [0, -16, 28, 1.5], [0, 16, 28, 1.5], [-14, 0, 1.5, 32], [14, 0, 1.5, 32],
+                    [0, 9, 20, 1.5], [-9, 0, 1.5, 18], [9, 0, 1.5, 18], [0, -9, 14, 1.5], [-3, 0, 1.5, 10]
                 ],
-                goal: [0, 0]
+                goal: [2, 0]
             },
             {
                 walls: [
-                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
-                    [3, 8, 16, 1.5], [-3, 2, 16, 1.5], [3, -4, 16, 1.5], [-3, -9, 12, 1.5]
+                    [0, -16, 28, 1.5], [0, 16, 28, 1.5], [-14, 0, 1.5, 32], [14, 0, 1.5, 32],
+                    [4, 10, 18, 1.5], [-4, 4, 18, 1.5], [4, -2, 18, 1.5], [-4, -8, 18, 1.5]
                 ],
-                goal: [-8, -11.5]
+                goal: [9, -13.5]
             }
         ];
 
@@ -559,7 +568,7 @@
         }
 
         function addGuard(x, z, shopObj) {
-            const maxHp = 130; // صحة عالية باش يكون صعيب يتقتل
+            const maxHp = 135;
             const mesh = makeChar(0x1e293b, 0xdc2626, true);
             mesh.position.set(x, 0, z);
             worldGroup.add(mesh);
@@ -665,13 +674,13 @@
             scene.background = new THREE.Color(0x7dd3fc);
             scene.fog = new THREE.Fog(0x7dd3fc, 45, 165);
 
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
+            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 600);
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             document.getElementById('game-canvas-wrap').appendChild(renderer.domElement);
 
-            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-            const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+            scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+            const sun = new THREE.DirectionalLight(0xffffff, 0.85);
             sun.position.set(25, 45, 20);
             scene.add(sun);
 
@@ -691,13 +700,13 @@
             player.position.set(state.x || 0, 0, state.z || 0);
             scene.add(player);
 
-            // 4 محلات
+            // 4 بنوك/محلات
             addShop(-24, -24, 0x2563eb, 'cash');
             addShop(26, -24, 0x7c3aed, 'coins');
             addShop(-24, 26, 0xea580c, 'cash');
             addShop(26, 26, 0x0d9488, 'coins');
 
-            // 3 ديور إضافية فالماب
+            // 3 ديور فالماب
             addHouse(0, -34, 0xfde68a, 0xb91c1c);
             addHouse(-38, 0, 0xe2e8f0, 0x1d4ed8);
             addHouse(38, 2, 0xfed7aa, 0x15803d);
@@ -713,35 +722,45 @@
             loop();
         }
 
-        // ================= بناء المتاهة الداخلية =================
+        // ================= بناء المتاهة 3D داخل البنك =================
         function buildMaze(layoutIdx) {
             while (mazeGroup.children.length > 0) mazeGroup.remove(mazeGroup.children[0]);
             mazeWalls = [];
 
             const floor = new THREE.Mesh(
-                new THREE.PlaneGeometry(34, 34),
+                new THREE.PlaneGeometry(36, 36),
                 new THREE.MeshLambertMaterial({ color: 0x1e293b })
             );
             floor.rotation.x = -Math.PI / 2;
             mazeGroup.add(floor);
 
             const layout = MAZE_LAYOUTS[layoutIdx % MAZE_LAYOUTS.length];
-            const wallMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+            const wallMat = new THREE.MeshLambertMaterial({ color: 0x64748b });
 
+            // حيوطة عالية 3D كتجي قدام اللاعب
             layout.walls.forEach(([wx, wz, ww, wd]) => {
-                const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, 4.2, wd), wallMat);
-                wall.position.set(wx, 2.1, wz);
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, 5.2, wd), wallMat);
+                wall.position.set(wx, 2.6, wz);
                 mazeGroup.add(wall);
                 mazeWalls.push({ minX: wx - ww / 2 - 0.65, maxX: wx + ww / 2 + 0.65, minZ: wz - wd / 2 - 0.65, maxZ: wz + wd / 2 + 0.65 });
             });
 
-            // المنطقة الخضراء المضيئة للسرقة
+            // نقطة الوصول الخضراء وسط البنك
             const gz = new THREE.Mesh(
-                new THREE.CylinderGeometry(2.1, 2.1, 0.25, 24),
+                new THREE.CylinderGeometry(2.2, 2.2, 0.3, 24),
                 new THREE.MeshBasicMaterial({ color: 0x22c55e })
             );
-            gz.position.set(layout.goal[0], 0.12, layout.goal[1]);
+            gz.position.set(layout.goal[0], 0.15, layout.goal[1]);
             mazeGroup.add(gz);
+
+            // عمود ضوئي أخضر فوق النقطة باش يبان وسط المتاهة
+            const beacon = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.45, 0.45, 6.5, 16),
+                new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.45 })
+            );
+            beacon.position.set(layout.goal[0], 3.25, layout.goal[1]);
+            mazeGroup.add(beacon);
+
             mazeGreenZone = { x: layout.goal[0], z: layout.goal[1] };
         }
 
@@ -763,10 +782,10 @@
             worldGroup.visible = false;
             mazeGroup.visible = true;
             scene.background = new THREE.Color(0x090d16);
-            scene.fog = null;
+            scene.fog = new THREE.Fog(0x090d16, 12, 34);
 
-            player.position.set(0, 11.2, 0);
-            player.position.set(0, 0, 11.2);
+            player.position.set(0, 0, 13.2);
+            player.rotation.y = Math.PI;
             notify(LANGS[curLang].mazeHint);
         }
 
@@ -781,7 +800,7 @@
             activeMazeShop = null;
         }
 
-        // ================= التحكم وإطلاق كرات النار الصفراء =================
+        // ================= التحكم وإطلاق كرات النار =================
         function bindInputs() {
             window.addEventListener('keydown', e => {
                 keys[e.key.toLowerCase()] = true;
@@ -825,22 +844,21 @@
             }
         }
 
-        function spawnFireball(originPos, dirVec, dmg) {
+        function spawnFireball(originPos, dirVec, dmg, isPlayerShot) {
             const fb = new THREE.Mesh(
-                new THREE.SphereGeometry(0.42, 10, 10),
-                new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+                new THREE.SphereGeometry(isPlayerShot ? 0.44 : 0.3, 10, 10),
+                new THREE.MeshBasicMaterial({ color: isPlayerShot ? 0xfacc15 : 0x38bdf8 })
             );
             fb.position.copy(originPos);
             fb.position.y = 1.35;
             scene.add(fb);
-            fireballs.push({ mesh: fb, dir: dirVec.clone().normalize(), dmg, life: 42 });
-            playTone(520, 0.09, 'square', 0.04);
+            fireballs.push({ mesh: fb, dir: dirVec.clone().normalize(), dmg, isPlayerShot, life: 42 });
+            if (isPlayerShot) playTone(520, 0.09, 'square', 0.04);
         }
 
         function doAttack() {
             initAudio();
             const dmg = WEAPONS[state.weapIdx].dmg;
-            // توجيه كرة النار نحو أقرب حارس أو فالاتجاه اللي كيشوف فيه اللاعب
             let dir = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
             if (!inMaze) {
                 let nearest = null, bestD = 14;
@@ -853,30 +871,28 @@
                     player.rotation.y = Math.atan2(dir.x, dir.z);
                 }
             }
-            spawnFireball(player.position, dir, dmg);
+            spawnFireball(player.position, dir, dmg, true);
         }
 
         function doRobbery() {
             if (!inMaze || !activeMazeShop || !mazeGreenZone) return;
             const d = Math.hypot(player.position.x - mazeGreenZone.x, player.position.z - mazeGreenZone.z);
-            if (d > 2.6) return;
+            if (d > 2.7) return;
 
             if (activeMazeShop.rewardType === 'cash') {
-                state.cash += 150;
+                state.cash += 200;
                 notify(LANGS[curLang].robCash);
             } else {
-                state.coins += 20;
+                state.coins += 25;
                 notify(LANGS[curLang].robCoins);
             }
             playTone(880, 0.25, 'triangle', 0.07);
             syncHud();
 
-            // تغيير خريطة المتاهة للمرة الجاية
             activeMazeShop.layoutIdx = (activeMazeShop.layoutIdx + 1) % MAZE_LAYOUTS.length;
             const targetShop = activeMazeShop;
             exitShopMaze();
 
-            // إعادة إحياء الحراس بعد 16 ثانية
             setTimeout(() => {
                 if (!guards.some(g => g.shop === targetShop)) {
                     const count = state.clan ? 4 : 2;
@@ -917,7 +933,7 @@
             miniCtx.clearRect(0, 0, 104, 104);
 
             if (inMaze) {
-                const mapM = v => ((v + 16) / 32) * 104;
+                const mapM = v => ((v + 18) / 36) * 104;
                 miniCtx.fillStyle = '#64748b';
                 mazeWalls.forEach(w => {
                     const x1 = mapM(w.minX + 0.65), z1 = mapM(w.minZ + 0.65);
@@ -1005,10 +1021,11 @@
             }
 
             if (inMaze) {
-                camera.position.set(player.position.x, 19, player.position.z + 11);
-                camera.lookAt(player.position);
+                // زاوية كاميرا 3D قريبة من ورا اللاعب باش الحيوطة يبانو عاليين قدامو
+                camera.position.set(player.position.x, player.position.y + 4.8, player.position.z + 6.5);
+                camera.lookAt(player.position.x, player.position.y + 1.8, player.position.z - 2.5);
 
-                const onGreen = mazeGreenZone && Math.hypot(player.position.x - mazeGreenZone.x, player.position.z - mazeGreenZone.z) < 2.6;
+                const onGreen = mazeGreenZone && Math.hypot(player.position.x - mazeGreenZone.x, player.position.z - mazeGreenZone.z) < 2.7;
                 document.getElementById('btn-rob').style.display = onGreen ? 'flex' : 'none';
                 document.getElementById('btn-enter').style.display = 'none';
                 document.getElementById('btn-drive').style.display = 'none';
@@ -1028,7 +1045,7 @@
                 document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
             }
 
-            // تحريك كرات النار الصفراء
+            // تحريك كرات النار
             for (let i = fireballs.length - 1; i >= 0; i--) {
                 const fb = fireballs[i];
                 fb.mesh.position.addScaledVector(fb.dir, 0.72);
@@ -1039,6 +1056,11 @@
                     for (let j = guards.length - 1; j >= 0; j--) {
                         const g = guards[j];
                         if (fb.mesh.position.distanceTo(g.mesh.position) < 1.8) {
+                            // الروبوتات ديال الكلان ما كيقضوش على الحارس بوحدهم، خاص اللاعب هو اللي يقتلو
+                            if (!fb.isPlayerShot && g.hp <= 25) {
+                                hit = true;
+                                break;
+                            }
                             g.hp -= fb.dmg;
                             hit = true;
                             if (g.mesh.userData.hpFill) {
@@ -1048,9 +1070,7 @@
                             if (g.hp <= 0) {
                                 worldGroup.remove(g.mesh);
                                 guards.splice(j, 1);
-                                state.cash += 30;
-                                syncHud();
-                                notify("+30 💵");
+                                notify(LANGS[curLang].guardDown);
                             }
                             break;
                         }
@@ -1063,7 +1083,7 @@
                 }
             }
 
-            // ذكاء وهجوم الحراس الأقوياء
+            // ذكاء وهجوم الحراس
             if (!inMaze) {
                 let anyGuardClose = false;
                 guards.forEach(g => {
@@ -1076,7 +1096,6 @@
                             const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
                             g.mesh.position.addScaledVector(dir, 0.115);
                         } else if (g.hitTimer === 0) {
-                            // ضربة قوية وسريعة من الحارس
                             state.hp -= 18;
                             g.hitTimer = 32;
                             playTone(150, 0.14, 'sawtooth', 0.06);
@@ -1087,7 +1106,7 @@
                 });
                 isBattleMusic = anyGuardClose;
 
-                // الروبوتات المعاونة ديال الكلان كيطلقو نار صفراء حتى هوما
+                // الروبوتات المعاونة ديال الكلان كيديرو مساعدة خفيفة فقط
                 allyBots.forEach(bot => {
                     if (bot.atkTimer > 0) bot.atkTimer--;
                     const targetX = player.position.x + bot.ox;
@@ -1099,10 +1118,10 @@
                     if (bot.atkTimer === 0) {
                         for (let i = 0; i < guards.length; i++) {
                             const g = guards[i];
-                            if (bot.mesh.position.distanceTo(g.mesh.position) < 9.5) {
+                            if (g.hp > 25 && bot.mesh.position.distanceTo(g.mesh.position) < 9.5) {
                                 const bDir = new THREE.Vector3().subVectors(g.mesh.position, bot.mesh.position).setY(0).normalize();
-                                spawnFireball(bot.mesh.position, bDir, 12);
-                                bot.atkTimer = 50;
+                                spawnFireball(bot.mesh.position, bDir, 5, false);
+                                bot.atkTimer = 75;
                                 break;
                             }
                         }
@@ -1123,6 +1142,7 @@
     </script>
 </body>
 </html>
+
 
 
 
