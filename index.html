@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BZT 3D WORLD</title>
+    <title>BZT 3D WORLD - HARDCORE</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { overflow: hidden; background: #0f172a; color: #f8fafc; }
         #game-canvas-wrap { width: 100vw; height: 100vh; display: block; }
 
-        /* شاشة الدخول واسترجاع الكود */
+        /* شاشة الدخول */
         #auth-screen {
             position: fixed; inset: 0; background: #090d16; z-index: 100;
             display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -41,7 +41,7 @@
         }
         .hud-left { display: flex; flex-wrap: wrap; gap: 6px; max-width: 72%; pointer-events: auto; }
         .badge {
-            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(255,255,255,0.22);
             padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: bold;
             display: flex; align-items: center; gap: 4px; color: #fff; cursor: pointer;
         }
@@ -50,11 +50,11 @@
         /* الخريطة المصغرة */
         #minimap-box {
             width: 104px; height: 104px; border-radius: 12px; border: 2px solid #22c55e;
-            background: rgba(6, 24, 15, 0.88); overflow: hidden; pointer-events: auto;
+            background: rgba(6, 24, 15, 0.9); overflow: hidden; pointer-events: auto;
         }
         #minimap { width: 100%; height: 100%; }
 
-        /* عصا التحكم الدائرية (Joystick) */
+        /* عصا التحكم الدائرية */
         #joystick-area {
             position: fixed; bottom: 26px; right: 26px; width: 124px; height: 124px;
             border-radius: 50%; background: rgba(255, 255, 255, 0.14);
@@ -72,15 +72,17 @@
         }
         .circle-btn {
             width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff;
-            color: #fff; font-weight: bold; font-size: 12px; cursor: pointer;
+            color: #fff; font-weight: bold; font-size: 11px; cursor: pointer;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
         #btn-hit { background: #ef4444; }
+        #btn-enter { background: #10b981; display: none; }
         #btn-rob { background: #f59e0b; display: none; }
         #btn-drive { background: #3b82f6; display: none; }
+        #btn-exit { background: #64748b; display: none; }
 
-        /* نوافذ الكلان وشراء الكوينز */
+        /* النوافذ */
         .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
             z-index: 60; align-items: center; justify-content: center; padding: 16px;
@@ -109,10 +111,10 @@
             background: #ef4444; color: #fff; font-weight: bold; cursor: pointer;
         }
 
-        /* رسالة تنبيه سريعة */
+        /* تنبيه */
         #banner {
             position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.92); color: #4ade80; border: 1px solid #22c55e;
+            background: rgba(15, 23, 42, 0.94); color: #4ade80; border: 1px solid #22c55e;
             padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: bold;
             display: none; z-index: 70; white-space: nowrap;
         }
@@ -120,24 +122,24 @@
 </head>
 <body>
 
-    <!-- تسجيل الدخول واسترجاع الكود -->
+    <!-- شاشة تسجيل الدخول -->
     <div id="auth-screen">
         <div class="auth-card" id="login-view">
             <h1>BZT 3D WORLD</h1>
-            <p id="lbl-login-desc">دخل الإيميل والكود السري باش تحفظ التقدم ديالك</p>
+            <p>دخل الإيميل والكود السري باش تبدا التحدي</p>
             <input type="email" id="login-email" placeholder="email@example.com">
             <input type="password" id="login-pass" placeholder="كود سري">
-            <button class="btn-primary" onclick="handleLogin()" id="lbl-login-btn">دخول ▶</button>
-            <button class="link-btn" onclick="switchAuthView(true)" id="lbl-forgot">Oublié le code</button>
+            <button class="btn-primary" onclick="handleLogin()">دخول ▶</button>
+            <button class="link-btn" onclick="switchAuthView(true)">Oublié le code</button>
         </div>
 
         <div class="auth-card" id="forgot-view" style="display:none;">
             <h1>Oublié le code</h1>
-            <p>دخل الإيميل ديالك ودير كود جديد</p>
+            <p>دخل الإيميل ودير كود جديد</p>
             <input type="email" id="forgot-email" placeholder="email@example.com">
             <input type="password" id="forgot-pass" placeholder="كود جديد">
             <button class="btn-primary" onclick="handleReset()">تحديث الكود ✓</button>
-            <button class="link-btn" onclick="switchAuthView(false)">رجوع لتسجيل الدخول</button>
+            <button class="link-btn" onclick="switchAuthView(false)">رجوع</button>
         </div>
     </div>
 
@@ -150,8 +152,9 @@
             <div class="badge">💵 <span id="hud-cash">500</span></div>
             <div class="badge">🪙 <span id="hud-coins">50</span></div>
             <div class="badge" style="background:#0284c7;" onclick="openCoinsModal()">💳 <span id="lbl-coins-btn">Coins +</span></div>
-            <div class="badge" onclick="switchWeapon()">🔫 <span id="hud-weap">W1 (15)</span></div>
+            <div class="badge" onclick="switchWeapon()">🔥 <span id="hud-weap">W1 (15)</span></div>
             <div class="badge" style="background:#7e22ce;" onclick="openClan()">🛡️ <span id="lbl-clan">الكلان</span></div>
+            <div class="badge" id="btn-sound" onclick="toggleAudio()">🔊</div>
             <select class="badge" id="lang-picker" onchange="applyLanguage(this.value)">
                 <option value="darija">الدارجة</option>
                 <option value="ar">العربية</option>
@@ -166,17 +169,17 @@
         </div>
     </div>
 
-    <!-- ساحة 3D -->
     <div id="game-canvas-wrap"></div>
 
     <!-- أزرار التحكم -->
     <div id="action-pad">
         <button class="circle-btn" id="btn-hit" onclick="doAttack()">🔥<span id="lbl-hit">ضرب</span></button>
+        <button class="circle-btn" id="btn-enter" onclick="enterShopMaze()">🚪<span id="lbl-enter">دخول</span></button>
         <button class="circle-btn" id="btn-rob" onclick="doRobbery()">💰<span id="lbl-rob">سرقة</span></button>
         <button class="circle-btn" id="btn-drive" onclick="doToggleCar()">🚗<span id="lbl-drive">سيارة</span></button>
+        <button class="circle-btn" id="btn-exit" onclick="exitShopMaze()">↩️<span id="lbl-exit">خروج</span></button>
     </div>
 
-    <!-- عصا التحكم الدائرية -->
     <div id="joystick-area">
         <div id="joystick-stick"></div>
     </div>
@@ -201,22 +204,22 @@
         </div>
     </div>
 
-    <!-- نافذة الكلان والروبوتات المعاونة -->
+    <!-- نافذة الكلان -->
     <div id="clan-modal" class="modal-overlay">
         <div class="modal-card">
             <h2 id="lbl-clan-title">🛡️ الكلان والروبوتات</h2>
-            <p id="lbl-clan-sub">ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب</p>
+            <p id="lbl-clan-sub">تنبيه: إلى دخلتي الكلان غيعاونوك روبوتات، ولكن الحراس غيتكاثرو ويوليو 4 فكل محل!</p>
 
             <div class="clan-option">
-                <div><strong>🐺 BZT Wolves</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <div><strong>🐺 BZT Wolves</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('BZT Wolves')" id="lbl-join-1">انضمام</button>
             </div>
             <div class="clan-option">
-                <div><strong>🦁 Atlas Crew</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <div><strong>🦁 Atlas Crew</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('Atlas Crew')" id="lbl-join-2">انضمام</button>
             </div>
             <div class="clan-option">
-                <div><strong>🦅 Rabat Hawks</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <div><strong>🦅 Rabat Hawks</strong><br><small style="color:#94a3b8;">+2 روبوتات / 4 حراس</small></div>
                 <button class="btn-sm" onclick="joinClan('Rabat Hawks')" id="lbl-join-3">انضمام</button>
             </div>
 
@@ -225,72 +228,85 @@
     </div>
 
     <script>
+        // ================= الترجمة =================
         const LANGS = {
             darija: {
-                hit: "ضرب", rob: "سرقة", drive: "سيارة", clan: "الكلان", coinsBtn: "Coins +",
+                hit: "ضرب", enter: "دخول", rob: "سرقة", drive: "سيارة", exit: "خروج",
+                clan: "الكلان", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "ختار باقة الكوينز وعمر رصيدك",
                 buyBtn: "شراء الكوينز ✓", bought: "تزادو ليك {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
-                clanSub: "ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب",
-                join: "انضمام", joined: "دخلتي للكلان! الروبوتات كيعاونوك دابا",
-                close: "إغلاق", needGuards: "خاصك تقتل الحراس الأول عاد تسرق!",
-                robCash: "سرقتي +100 💵!", robCoins: "سرقتي +10 🪙!",
-                respawn: "نزل ليك الـ HP للصفر! رجعتي لبلاصتك"
+                clanSub: "تنبيه: الحراس غيتكاثرو ويوليو 4 فكل محل!",
+                join: "انضمام", joined: "دخلتي للكلان! الحراس تكاثرو دابا",
+                close: "إغلاق", needGuards: "خاصك تقتل الحراس كاملين عاد يبان زر الدخول!",
+                mazeHint: "وصل للبلاصة الخضراء وسط المتاهة باش تسرق!",
+                robCash: "سرقتي +150 💵 وتبدلات المتاهة!", robCoins: "سرقتي +20 🪙 وتبدلات المتاهة!",
+                respawn: "قتلوك الحراس! رجعتي لبلاصتك"
             },
             ar: {
-                hit: "هجوم", rob: "سرقة", drive: "سيارة", clan: "الكلان", coinsBtn: "Coins +",
+                hit: "هجوم", enter: "دخول", rob: "سرقة", drive: "سيارة", exit: "خروج",
+                clan: "الكلان", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "اختر باقة الكوينز وأضف الرصيد",
                 buyBtn: "شراء الكوينز ✓", bought: "تمت إضافة {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
-                clanSub: "اختر أحد هذه الكلانات الـ 3 لينضم معك روبوتات يساعدونك في اللعب",
-                join: "انضمام", joined: "انضممت للكلان! الروبوتات تساعدك الآن",
-                close: "إغلاق", needGuards: "اقضِ على الحراس أولاً قبل السرقة!",
-                robCash: "تمت السرقة +100 💵!", robCoins: "تمت السرقة +10 🪙!",
-                respawn: "انتهت طاقتك! تمت إعادة إحيائك"
+                clanSub: "تنبيه: سيتضاعف الحراس ويصبحون 4 عند كل متجر!",
+                join: "انضمام", joined: "انضممت للكلان! الحراس تضاعفوا الآن",
+                close: "إغلاق", needGuards: "اقضِ على جميع الحراس أولاً للدخول!",
+                mazeHint: "ابحث عن المنطقة الخضراء داخل المتاهة للسرقة!",
+                robCash: "سرقت +150 💵 وتغيرت خريطة المتاهة!", robCoins: "سرقت +20 🪙 وتغيرت خريطة المتاهة!",
+                respawn: "تم القضاء عليك! تمت إعادة إحيائك"
             },
             fr: {
-                hit: "Frapper", rob: "Voler", drive: "Voiture", clan: "Clan", coinsBtn: "Coins +",
+                hit: "Tirer", enter: "Entrer", rob: "Voler", drive: "Voiture", exit: "Sortir",
+                clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Choisis un pack de Coins",
                 buyBtn: "Acheter Coins ✓", bought: "+{n} Coins ajoutés 🪙 !",
                 clanTitle: "🛡️ Clan & Bots",
-                clanSub: "Choisis l'un des 3 clans pour avoir des bots alliés avec toi",
-                join: "Rejoindre", joined: "Clan rejoint ! Les bots t'aident",
-                close: "Fermer", needGuards: "Élimine les gardes avant de voler !",
-                robCash: "Vol réussi +100 💵 !", robCoins: "Vol réussi +10 🪙 !",
-                respawn: "HP à 0 ! Réapparition..."
+                clanSub: "Attention : les gardes vont se multiplier (4 par magasin) !",
+                join: "Rejoindre", joined: "Clan rejoint ! Les gardes se sont multipliés",
+                close: "Fermer", needGuards: "Élimine tous les gardes avant d'entrer !",
+                mazeHint: "Trouve la zone verte dans le labyrinthe pour voler !",
+                robCash: "+150 💵 volés ! Le labyrinthe a changé !", robCoins: "+20 🪙 volés ! Le labyrinthe a changé !",
+                respawn: "Éliminé par les gardes ! Réapparition..."
             },
             en: {
-                hit: "Hit", rob: "Steal", drive: "Car", clan: "Clan", coinsBtn: "Coins +",
+                hit: "Fire", enter: "Enter", rob: "Steal", drive: "Car", exit: "Exit",
+                clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Select a Coins pack to top up",
                 buyBtn: "Buy Coins ✓", bought: "Added {n} Coins 🪙!",
                 clanTitle: "🛡️ Clan & Bots",
-                clanSub: "Pick one of these 3 clans to spawn bot teammates that help you",
-                join: "Join", joined: "Joined clan! Bots are helping you now",
-                close: "Close", needGuards: "Defeat the guards before stealing!",
-                robCash: "Stole +100 💵!", robCoins: "Stole +10 🪙!",
-                respawn: "Out of HP! Respawning..."
+                clanSub: "Warning: Guards will multiply to 4 at every shop!",
+                join: "Join", joined: "Joined clan! Guards multiplied!",
+                close: "Close", needGuards: "Defeat all guards before entering!",
+                mazeHint: "Reach the glowing green zone in the maze to steal!",
+                robCash: "Stole +150 💵! Maze layout changed!", robCoins: "Stole +20 🪙! Maze layout changed!",
+                respawn: "Defeated by guards! Respawning..."
             },
             es: {
-                hit: "Golpear", rob: "Robar", drive: "Coche", clan: "Clan", coinsBtn: "Coins +",
+                hit: "Disparar", enter: "Entrar", rob: "Robar", drive: "Coche", exit: "Salir",
+                clan: "Clan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Elige un paquete de Coins",
                 buyBtn: "Comprar Coins ✓", bought: "¡+{n} Coins añadidos 🪙!",
                 clanTitle: "🛡️ Clan y Bots",
-                clanSub: "Elige uno de estos 3 clanes para tener bots aliados",
-                join: "Unirse", joined: "¡Te uniste al clan! Los bots te ayudan",
-                close: "Cerrar", needGuards: "¡Elimina a los guardias antes de robar!",
-                robCash: "¡Robaste +100 💵!", robCoins: "¡Robaste +10 🪙!",
-                respawn: "¡Sin vida! Reapareciendo..."
+                clanSub: "¡Aviso: los guardias se multiplicarán a 4 por tienda!",
+                join: "Unirse", joined: "¡Te uniste al clan! ¡Más guardias!",
+                close: "Cerrar", needGuards: "¡Elimina a los guardias para entrar!",
+                mazeHint: "¡Llega a la zona verde del laberinto para robar!",
+                robCash: "¡+150 💵 robados! ¡El laberinto cambió!", robCoins: "¡+20 🪙 robados! ¡El laberinto cambió!",
+                respawn: "¡Derrotado! Reapareciendo..."
             },
             tr: {
-                hit: "Vur", rob: "Çal", drive: "Araba", clan: "Klan", coinsBtn: "Coins +",
+                hit: "Ateş", enter: "Gir", rob: "Çal", drive: "Araba", exit: "Çık",
+                clan: "Klan", coinsBtn: "Coins +",
                 coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Bir Coins paketi seç",
                 buyBtn: "Coins Al ✓", bought: "+{n} Coins eklendi 🪙!",
                 clanTitle: "🛡️ Klan ve Botlar",
-                clanSub: "Sana yardım edecek bot takım arkadaşları için 3 klandan birini seç",
-                join: "Katıl", joined: "Klana katıldın! Botlar yardım ediyor",
-                close: "Kapat", needGuards: "Çalmadan önce korumaları yen!",
-                robCash: "+100 💵 çalındı!", robCoins: "+10 🪙 çalındı!",
-                respawn: "Can bitti! Yeniden doğuyorsun..."
+                clanSub: "Uyarı: Korumalar çoğalıp her dükkanda 4 olacak!",
+                join: "Katıl", joined: "Klana katıldın! Korumalar çoğaldı",
+                close: "Kapat", needGuards: "Girmek için tüm korumaları yen!",
+                mazeHint: "Çalmak için labirentteki yeşil alana ulaş!",
+                robCash: "+150 💵 çalındı! Labirent değişti!", robCoins: "+20 🪙 çalındı! Labirent değişti!",
+                respawn: "Yenildin! Yeniden doğuyorsun..."
             }
         };
 
@@ -299,8 +315,10 @@
             curLang = code;
             const t = LANGS[code] || LANGS.darija;
             document.getElementById('lbl-hit').innerText = t.hit;
+            document.getElementById('lbl-enter').innerText = t.enter;
             document.getElementById('lbl-rob').innerText = t.rob;
             document.getElementById('lbl-drive').innerText = t.drive;
+            document.getElementById('lbl-exit').innerText = t.exit;
             document.getElementById('lbl-clan').innerText = t.clan;
             document.getElementById('lbl-coins-btn').innerText = t.coinsBtn;
             document.getElementById('lbl-coins-title').innerText = t.coinsTitle;
@@ -320,12 +338,56 @@
             el.innerText = msg;
             el.style.display = 'block';
             clearTimeout(notify._t);
-            notify._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+            notify._t = setTimeout(() => { el.style.display = 'none'; }, 2700);
         }
 
+        // ================= محرك الموسيقى الحماسية الديناميكية (Web Audio) =================
+        let audioCtx = null, soundEnabled = true, isBattleMusic = false, musicStep = 0;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                setInterval(playMusicBeat, 230);
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').innerText = soundEnabled ? "🔊" : "🔇";
+        }
+
+        function playTone(freq, duration, type, vol) {
+            if (!audioCtx || !soundEnabled) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playMusicBeat() {
+            if (!audioCtx || !soundEnabled || audioCtx.state !== 'running') return;
+            // إيقاع حماسي ملي كتقرب من الحراس vs إيقاع هادئ فالتجول
+            const battleNotes = [110, 110, 146.83, 130.81, 164.81, 146.83, 130.81, 98];
+            const chillNotes  = [220, 0, 261.63, 0, 329.63, 0, 293.66, 0];
+            const notes = isBattleMusic ? battleNotes : chillNotes;
+            const freq = notes[musicStep % notes.length];
+            if (freq > 0) {
+                playTone(freq, isBattleMusic ? 0.18 : 0.25, isBattleMusic ? 'sawtooth' : 'triangle', isBattleMusic ? 0.05 : 0.025);
+            }
+            musicStep++;
+        }
+
+        // ================= حالة اللاعب والأسلحة =================
         const WEAPONS = [
             { label: "W1 (15)", dmg: 15 },
-            { label: "W2 (20)", dmg: 20 },
+            { label: "W2 (25)", dmg: 25 },
             { label: "W3 (50)", dmg: 50 }
         ];
 
@@ -360,13 +422,11 @@
             if (!em || !pw) return notify("دخل الإيميل والكود السري");
 
             const savedCode = localStorage.getItem("bzt_code_" + em);
-            if (savedCode && savedCode !== pw) return notify("الكود غالط! جرب Oublié le code");
+            if (savedCode && savedCode !== pw) return notify("الكود غالط!");
             localStorage.setItem("bzt_code_" + em, pw);
 
             const savedState = localStorage.getItem("bzt_state_" + em);
-            if (savedState) {
-                state = Object.assign(state, JSON.parse(savedState));
-            }
+            if (savedState) state = Object.assign(state, JSON.parse(savedState));
             state.email = em;
 
             document.getElementById('auth-screen').style.display = 'none';
@@ -374,6 +434,7 @@
             document.getElementById('action-pad').style.display = 'flex';
             document.getElementById('joystick-area').style.display = 'block';
 
+            initAudio();
             syncHud();
             startWorld();
         }
@@ -383,9 +444,7 @@
             document.getElementById('hud-cash').innerText = state.cash;
             document.getElementById('hud-coins').innerText = state.coins;
             document.getElementById('hud-weap').innerText = WEAPONS[state.weapIdx].label;
-            if (state.email) {
-                localStorage.setItem("bzt_state_" + state.email, JSON.stringify(state));
-            }
+            if (state.email) localStorage.setItem("bzt_state_" + state.email, JSON.stringify(state));
         }
 
         function switchWeapon() {
@@ -411,16 +470,63 @@
             state.clan = clanName;
             syncHud();
             spawnAllyBots();
+            // تكاثر الحراس عند كل المحلات (4 حراس لكل محل!)
+            shops.forEach(s => {
+                const currentGuards = guards.filter(g => g.shop === s);
+                while (currentGuards.length < 4) {
+                    const idx = currentGuards.length;
+                    const ox = (idx - 1.5) * 2.1;
+                    const oz = idx >= 2 ? 9.2 : 7.2;
+                    const g = addGuard(s.x + ox, s.z + oz, s);
+                    currentGuards.push(g);
+                }
+            });
             closeClan();
             notify(LANGS[curLang].joined);
         }
 
+        // ================= عالم 3D والمتاهات الداخلية =================
         let scene, camera, renderer, player;
-        let shops = [], guards = [], allyBots = [], cars = [];
+        let worldGroup, mazeGroup;
+        let shops = [], guards = [], allyBots = [], cars = [], fireballs = [];
+        let mazeWalls = [], mazeGreenZone = null;
+        let inMaze = false, activeMazeShop = null, savedOuterPos = { x: 0, z: 0 };
         let nearbyShop = null, nearbyCar = null, drivingCar = null;
         let keys = {}, joyDir = { x: 0, z: 0 };
 
-        function makeChar(headHex, bodyHex) {
+        // 4 تصاميم متاهات تتبدل فكل مرة كتسرق
+        const MAZE_LAYOUTS = [
+            {
+                walls: [
+                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
+                    [-4, 6, 14, 1.5], [4, 0, 14, 1.5], [-4, -6, 14, 1.5]
+                ],
+                goal: [7, -10]
+            },
+            {
+                walls: [
+                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
+                    [-5, 3, 1.5, 18], [0, -3, 1.5, 18], [5, 3, 1.5, 18]
+                ],
+                goal: [8.5, 10]
+            },
+            {
+                walls: [
+                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
+                    [0, 7, 16, 1.5], [-7, 0, 1.5, 14], [7, 0, 1.5, 14], [0, -7, 10, 1.5]
+                ],
+                goal: [0, 0]
+            },
+            {
+                walls: [
+                    [0, -14, 24, 1.5], [0, 14, 24, 1.5], [-12, 0, 1.5, 28], [12, 0, 1.5, 28],
+                    [3, 8, 16, 1.5], [-3, 2, 16, 1.5], [3, -4, 16, 1.5], [-3, -9, 12, 1.5]
+                ],
+                goal: [-8, -11.5]
+            }
+        ];
+
+        function makeChar(headHex, bodyHex, withHpBar) {
             const g = new THREE.Group();
             const body = new THREE.Mesh(
                 new THREE.BoxGeometry(1.2, 1.8, 0.8),
@@ -433,26 +539,43 @@
             );
             head.position.y = 2.25;
             g.add(body, head);
+
+            if (withHpBar) {
+                const bg = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.6, 0.22),
+                    new THREE.MeshBasicMaterial({ color: 0x111827, side: THREE.DoubleSide })
+                );
+                bg.position.set(0, 3.15, 0);
+                const fill = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.52, 0.16),
+                    new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide })
+                );
+                fill.position.set(0, 3.15, 0.02);
+                g.add(bg, fill);
+                g.userData.hpFill = fill;
+            }
             return g;
         }
 
         function addGuard(x, z, shopObj) {
-            const mesh = makeChar(0x1e293b, 0xdc2626);
+            const maxHp = 130; // صحة عالية باش يكون صعيب يتقتل
+            const mesh = makeChar(0x1e293b, 0xdc2626, true);
             mesh.position.set(x, 0, z);
-            scene.add(mesh);
-            guards.push({ mesh, hp: 60, shop: shopObj, hitTimer: 0 });
+            worldGroup.add(mesh);
+            const gObj = { mesh, hp: maxHp, maxHp, shop: shopObj, hitTimer: 0 };
+            guards.push(gObj);
+            return gObj;
         }
 
         function spawnAllyBots() {
-            allyBots.forEach(b => scene.remove(b.mesh));
+            allyBots.forEach(b => worldGroup.remove(b.mesh));
             allyBots = [];
-            if (!state.clan || !scene) return;
+            if (!state.clan || !worldGroup) return;
 
-            const offsets = [[-3, -2], [3, -2]];
-            offsets.forEach(([ox, oz]) => {
-                const mesh = makeChar(0x38bdf8, 0x16a34a);
+            [[-3, -2], [3, -2]].forEach(([ox, oz]) => {
+                const mesh = makeChar(0x38bdf8, 0x16a34a, false);
                 mesh.position.set(player.position.x + ox, 0, player.position.z + oz);
-                scene.add(mesh);
+                worldGroup.add(mesh);
                 allyBots.push({ mesh, ox, oz, atkTimer: 0 });
             });
         }
@@ -479,13 +602,43 @@
 
             group.add(wall, frame, door);
             group.position.set(x, 0, z);
-            scene.add(group);
+            worldGroup.add(group);
 
-            const shopObj = { x, z, doorX: x, doorZ: z + 6.3, rewardType };
+            const shopObj = { x, z, doorX: x, doorZ: z + 6.3, rewardType, layoutIdx: Math.floor(Math.random() * MAZE_LAYOUTS.length) };
             shops.push(shopObj);
 
-            addGuard(x - 2.4, z + 7.2, shopObj);
-            addGuard(x + 2.4, z + 7.2, shopObj);
+            const count = state.clan ? 4 : 2;
+            for (let i = 0; i < count; i++) {
+                const ox = (i - (count - 1) / 2) * 2.2;
+                const oz = i >= 2 ? 9.2 : 7.2;
+                addGuard(x + ox, z + oz, shopObj);
+            }
+        }
+
+        function addHouse(x, z, wallColor, roofColor) {
+            const house = new THREE.Group();
+            const base = new THREE.Mesh(
+                new THREE.BoxGeometry(8, 5.5, 8),
+                new THREE.MeshLambertMaterial({ color: wallColor })
+            );
+            base.position.y = 2.75;
+
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(6.3, 3.5, 4),
+                new THREE.MeshLambertMaterial({ color: roofColor })
+            );
+            roof.position.y = 7.25;
+            roof.rotation.y = Math.PI / 4;
+
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(1.6, 2.8, 0.2),
+                new THREE.MeshLambertMaterial({ color: 0x451a03 })
+            );
+            door.position.set(0, 1.4, 4.05);
+
+            house.add(base, roof, door);
+            house.position.set(x, 0, z);
+            worldGroup.add(house);
         }
 
         function addCar(x, z, colorHex) {
@@ -502,7 +655,7 @@
             roof.position.set(0, 1.4, -0.2);
             car.add(body, roof);
             car.position.set(x, 0, z);
-            scene.add(car);
+            worldGroup.add(car);
             cars.push(car);
         }
 
@@ -521,22 +674,34 @@
             sun.position.set(25, 45, 20);
             scene.add(sun);
 
+            worldGroup = new THREE.Group();
+            mazeGroup = new THREE.Group();
+            mazeGroup.visible = false;
+            scene.add(worldGroup, mazeGroup);
+
             const ground = new THREE.Mesh(
                 new THREE.PlaneGeometry(280, 280),
                 new THREE.MeshLambertMaterial({ color: 0x16a34a })
             );
             ground.rotation.x = -Math.PI / 2;
-            scene.add(ground);
+            worldGroup.add(ground);
 
-            player = makeChar(0xfacc15, 0x2563eb);
+            player = makeChar(0xfacc15, 0x2563eb, false);
             player.position.set(state.x || 0, 0, state.z || 0);
             scene.add(player);
 
-            addShop(-22, -22, 0x2563eb, 'cash');
-            addShop(24, -22, 0x7c3aed, 'coins');
-            addShop(-22, 24, 0xea580c, 'cash');
-            addShop(24, 24, 0x0d9488, 'coins');
+            // 4 محلات
+            addShop(-24, -24, 0x2563eb, 'cash');
+            addShop(26, -24, 0x7c3aed, 'coins');
+            addShop(-24, 26, 0xea580c, 'cash');
+            addShop(26, 26, 0x0d9488, 'coins');
 
+            // 3 ديور إضافية فالماب
+            addHouse(0, -34, 0xfde68a, 0xb91c1c);
+            addHouse(-38, 0, 0xe2e8f0, 0x1d4ed8);
+            addHouse(38, 2, 0xfed7aa, 0x15803d);
+
+            // 3 سيارات
             addCar(8, -8, 0xef4444);
             addCar(-9, 9, 0x3b82f6);
             addCar(11, 14, 0xf59e0b);
@@ -547,11 +712,83 @@
             loop();
         }
 
+        // ================= بناء المتاهة الداخلية =================
+        function buildMaze(layoutIdx) {
+            while (mazeGroup.children.length > 0) mazeGroup.remove(mazeGroup.children[0]);
+            mazeWalls = [];
+
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(34, 34),
+                new THREE.MeshLambertMaterial({ color: 0x1e293b })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            mazeGroup.add(floor);
+
+            const layout = MAZE_LAYOUTS[layoutIdx % MAZE_LAYOUTS.length];
+            const wallMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+
+            layout.walls.forEach(([wx, wz, ww, wd]) => {
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(ww, 4.2, wd), wallMat);
+                wall.position.set(wx, 2.1, wz);
+                mazeGroup.add(wall);
+                mazeWalls.push({ minX: wx - ww / 2 - 0.65, maxX: wx + ww / 2 + 0.65, minZ: wz - wd / 2 - 0.65, maxZ: wz + wd / 2 + 0.65 });
+            });
+
+            // المنطقة الخضراء المضيئة للسرقة
+            const gz = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.1, 2.1, 0.25, 24),
+                new THREE.MeshBasicMaterial({ color: 0x22c55e })
+            );
+            gz.position.set(layout.goal[0], 0.12, layout.goal[1]);
+            mazeGroup.add(gz);
+            mazeGreenZone = { x: layout.goal[0], z: layout.goal[1] };
+        }
+
+        function enterShopMaze() {
+            if (!nearbyShop || inMaze) return;
+            const aliveHere = guards.some(g => g.shop === nearbyShop);
+            if (aliveHere) return notify(LANGS[curLang].needGuards);
+
+            if (drivingCar) {
+                drivingCar = null;
+                player.visible = true;
+            }
+
+            inMaze = true;
+            activeMazeShop = nearbyShop;
+            savedOuterPos = { x: player.position.x, z: player.position.z };
+
+            buildMaze(activeMazeShop.layoutIdx);
+            worldGroup.visible = false;
+            mazeGroup.visible = true;
+            scene.background = new THREE.Color(0x090d16);
+            scene.fog = null;
+
+            player.position.set(0, 11.2, 0);
+            player.position.set(0, 0, 11.2);
+            notify(LANGS[curLang].mazeHint);
+        }
+
+        function exitShopMaze() {
+            if (!inMaze) return;
+            inMaze = false;
+            mazeGroup.visible = false;
+            worldGroup.visible = true;
+            scene.background = new THREE.Color(0x7dd3fc);
+            scene.fog = new THREE.Fog(0x7dd3fc, 45, 165);
+            player.position.set(savedOuterPos.x, 0, savedOuterPos.z);
+            activeMazeShop = null;
+        }
+
+        // ================= التحكم وإطلاق كرات النار الصفراء =================
         function bindInputs() {
             window.addEventListener('keydown', e => {
                 keys[e.key.toLowerCase()] = true;
                 if (e.code === 'Space') doAttack();
-                if (e.key.toLowerCase() === 'e') doRobbery();
+                if (e.key.toLowerCase() === 'e') {
+                    if (inMaze) doRobbery();
+                    else enterShopMaze();
+                }
                 if (e.key.toLowerCase() === 'f') doToggleCar();
             });
             window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -560,7 +797,7 @@
             const stick = document.getElementById('joystick-stick');
             let dragging = false;
 
-            area.addEventListener('touchstart', e => { dragging = true; moveStick(e.touches[0]); });
+            area.addEventListener('touchstart', e => { initAudio(); dragging = true; moveStick(e.touches[0]); });
             area.addEventListener('touchmove', e => {
                 if (!dragging) return;
                 e.preventDefault();
@@ -587,48 +824,72 @@
             }
         }
 
+        function spawnFireball(originPos, dirVec, dmg) {
+            const fb = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+            );
+            fb.position.copy(originPos);
+            fb.position.y = 1.35;
+            scene.add(fb);
+            fireballs.push({ mesh: fb, dir: dirVec.clone().normalize(), dmg, life: 42 });
+            playTone(520, 0.09, 'square', 0.04);
+        }
+
         function doAttack() {
+            initAudio();
             const dmg = WEAPONS[state.weapIdx].dmg;
-            for (let i = guards.length - 1; i >= 0; i--) {
-                const g = guards[i];
-                if (player.position.distanceTo(g.mesh.position) < 4.5) {
-                    g.hp -= dmg;
-                    if (g.hp <= 0) {
-                        scene.remove(g.mesh);
-                        guards.splice(i, 1);
-                        state.cash += 25;
-                        syncHud();
-                        notify("+25 💵");
-                    }
+            // توجيه كرة النار نحو أقرب حارس أو فالاتجاه اللي كيشوف فيه اللاعب
+            let dir = new THREE.Vector3(Math.sin(player.rotation.y), 0, Math.cos(player.rotation.y));
+            if (!inMaze) {
+                let nearest = null, bestD = 14;
+                guards.forEach(g => {
+                    const d = player.position.distanceTo(g.mesh.position);
+                    if (d < bestD) { bestD = d; nearest = g; }
+                });
+                if (nearest) {
+                    dir.subVectors(nearest.mesh.position, player.position).setY(0).normalize();
+                    player.rotation.y = Math.atan2(dir.x, dir.z);
                 }
             }
+            spawnFireball(player.position, dir, dmg);
         }
 
         function doRobbery() {
-            if (!nearbyShop) return;
-            const aliveHere = guards.some(g => g.shop === nearbyShop);
-            if (aliveHere) {
-                return notify(LANGS[curLang].needGuards);
-            }
-            if (nearbyShop.rewardType === 'cash') {
-                state.cash += 100;
+            if (!inMaze || !activeMazeShop || !mazeGreenZone) return;
+            const d = Math.hypot(player.position.x - mazeGreenZone.x, player.position.z - mazeGreenZone.z);
+            if (d > 2.6) return;
+
+            if (activeMazeShop.rewardType === 'cash') {
+                state.cash += 150;
                 notify(LANGS[curLang].robCash);
             } else {
-                state.coins += 10;
+                state.coins += 20;
                 notify(LANGS[curLang].robCoins);
             }
+            playTone(880, 0.25, 'triangle', 0.07);
             syncHud();
 
-            const target = nearbyShop;
+            // تغيير خريطة المتاهة للمرة الجاية
+            activeMazeShop.layoutIdx = (activeMazeShop.layoutIdx + 1) % MAZE_LAYOUTS.length;
+            const targetShop = activeMazeShop;
+            exitShopMaze();
+
+            // إعادة إحياء الحراس بعد 16 ثانية
             setTimeout(() => {
-                if (!guards.some(g => g.shop === target)) {
-                    addGuard(target.x - 2.2, target.z + 7.2, target);
-                    addGuard(target.x + 2.2, target.z + 7.2, target);
+                if (!guards.some(g => g.shop === targetShop)) {
+                    const count = state.clan ? 4 : 2;
+                    for (let i = 0; i < count; i++) {
+                        const ox = (i - (count - 1) / 2) * 2.2;
+                        const oz = i >= 2 ? 9.2 : 7.2;
+                        addGuard(targetShop.x + ox, targetShop.z + oz, targetShop);
+                    }
                 }
-            }, 18000);
+            }, 16000);
         }
 
         function doToggleCar() {
+            if (inMaze) return;
             if (drivingCar) {
                 drivingCar = null;
                 player.visible = true;
@@ -640,17 +901,41 @@
         }
 
         function respawnPlayer() {
+            if (inMaze) exitShopMaze();
             notify(LANGS[curLang].respawn);
             state.hp = 100;
             player.position.set(0, 0, 0);
             syncHud();
         }
 
+        // ================= الخريطة المصغرة =================
         const miniCanvas = document.getElementById('minimap');
         const miniCtx = miniCanvas.getContext('2d');
 
         function renderMinimap() {
             miniCtx.clearRect(0, 0, 104, 104);
+
+            if (inMaze) {
+                const mapM = v => ((v + 16) / 32) * 104;
+                miniCtx.fillStyle = '#64748b';
+                mazeWalls.forEach(w => {
+                    const x1 = mapM(w.minX + 0.65), z1 = mapM(w.minZ + 0.65);
+                    const x2 = mapM(w.maxX - 0.65), z2 = mapM(w.maxZ - 0.65);
+                    miniCtx.fillRect(x1, z1, Math.max(2, x2 - x1), Math.max(2, z2 - z1));
+                });
+                if (mazeGreenZone) {
+                    miniCtx.fillStyle = '#22c55e';
+                    miniCtx.beginPath();
+                    miniCtx.arc(mapM(mazeGreenZone.x), mapM(mazeGreenZone.z), 5, 0, Math.PI * 2);
+                    miniCtx.fill();
+                }
+                miniCtx.fillStyle = '#facc15';
+                miniCtx.beginPath();
+                miniCtx.arc(mapM(player.position.x), mapM(player.position.z), 3.5, 0, Math.PI * 2);
+                miniCtx.fill();
+                return;
+            }
+
             const span = 75;
             const mapCoord = v => ((v + span) / (span * 2)) * 104;
 
@@ -675,6 +960,11 @@
             miniCtx.fill();
         }
 
+        // ================= حلقة التحديث الرئيسية =================
+        function hitsMazeWall(nx, nz) {
+            return mazeWalls.some(w => nx > w.minX && nx < w.maxX && nz > w.minZ && nz < w.maxZ);
+        }
+
         function loop() {
             requestAnimationFrame(loop);
 
@@ -691,69 +981,133 @@
                 const dx = (mx / len) * spd;
                 const dz = (mz / len) * spd;
 
-                if (drivingCar) {
+                if (inMaze) {
+                    const nx = player.position.x + dx;
+                    const nz = player.position.z + dz;
+                    if (!hitsMazeWall(nx, player.position.z)) player.position.x = nx;
+                    if (!hitsMazeWall(player.position.x, nz)) player.position.z = nz;
+                    player.rotation.y = Math.atan2(dx, dz);
+                } else if (drivingCar) {
                     drivingCar.position.x += dx;
                     drivingCar.position.z += dz;
                     drivingCar.rotation.y = Math.atan2(dx, dz);
                     player.position.copy(drivingCar.position);
+                    state.x = Math.round(player.position.x);
+                    state.z = Math.round(player.position.z);
                 } else {
                     player.position.x += dx;
                     player.position.z += dz;
                     player.rotation.y = Math.atan2(dx, dz);
+                    state.x = Math.round(player.position.x);
+                    state.z = Math.round(player.position.z);
                 }
-                state.x = Math.round(player.position.x);
-                state.z = Math.round(player.position.z);
             }
 
-            camera.position.set(player.position.x, player.position.y + 18, player.position.z + 22);
-            camera.lookAt(player.position);
+            if (inMaze) {
+                camera.position.set(player.position.x, 19, player.position.z + 11);
+                camera.lookAt(player.position);
 
-            nearbyShop = shops.find(s => Math.hypot(player.position.x - s.doorX, player.position.z - s.doorZ) < 4.5) || null;
-            document.getElementById('btn-rob').style.display = nearbyShop ? 'flex' : 'none';
+                const onGreen = mazeGreenZone && Math.hypot(player.position.x - mazeGreenZone.x, player.position.z - mazeGreenZone.z) < 2.6;
+                document.getElementById('btn-rob').style.display = onGreen ? 'flex' : 'none';
+                document.getElementById('btn-enter').style.display = 'none';
+                document.getElementById('btn-drive').style.display = 'none';
+                document.getElementById('btn-exit').style.display = 'flex';
+                isBattleMusic = true;
+            } else {
+                camera.position.set(player.position.x, player.position.y + 18, player.position.z + 22);
+                camera.lookAt(player.position);
 
-            nearbyCar = cars.find(c => player.position.distanceTo(c.position) < 4.2) || null;
-            document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
+                nearbyShop = shops.find(s => Math.hypot(player.position.x - s.doorX, player.position.z - s.doorZ) < 4.5) || null;
+                const shopCleared = nearbyShop && !guards.some(g => g.shop === nearbyShop);
+                document.getElementById('btn-enter').style.display = shopCleared ? 'flex' : 'none';
+                document.getElementById('btn-rob').style.display = 'none';
+                document.getElementById('btn-exit').style.display = 'none';
 
-            guards.forEach(g => {
-                if (g.hitTimer > 0) g.hitTimer--;
-                const d = g.mesh.position.distanceTo(player.position);
-                if (d < 12) {
-                    g.mesh.lookAt(player.position);
-                    if (d > 2.4) {
-                        const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
-                        g.mesh.position.addScaledVector(dir, 0.085);
-                    } else if (g.hitTimer === 0) {
-                        state.hp -= 10;
-                        g.hitTimer = 45;
-                        syncHud();
-                        if (state.hp <= 0) respawnPlayer();
-                    }
-                }
-            });
+                nearbyCar = cars.find(c => player.position.distanceTo(c.position) < 4.2) || null;
+                document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
+            }
 
-            allyBots.forEach(bot => {
-                if (bot.atkTimer > 0) bot.atkTimer--;
-                const targetX = player.position.x + bot.ox;
-                const targetZ = player.position.z + bot.oz;
-                bot.mesh.position.x += (targetX - bot.mesh.position.x) * 0.08;
-                bot.mesh.position.z += (targetZ - bot.mesh.position.z) * 0.08;
-                bot.mesh.lookAt(player.position);
+            // تحريك كرات النار الصفراء
+            for (let i = fireballs.length - 1; i >= 0; i--) {
+                const fb = fireballs[i];
+                fb.mesh.position.addScaledVector(fb.dir, 0.72);
+                fb.life--;
+                let hit = false;
 
-                if (bot.atkTimer === 0) {
-                    for (let i = guards.length - 1; i >= 0; i--) {
-                        const g = guards[i];
-                        if (bot.mesh.position.distanceTo(g.mesh.position) < 5.5) {
-                            g.hp -= 15;
-                            bot.atkTimer = 35;
+                if (!inMaze) {
+                    for (let j = guards.length - 1; j >= 0; j--) {
+                        const g = guards[j];
+                        if (fb.mesh.position.distanceTo(g.mesh.position) < 1.8) {
+                            g.hp -= fb.dmg;
+                            hit = true;
+                            if (g.mesh.userData.hpFill) {
+                                const ratio = Math.max(0, g.hp / g.maxHp);
+                                g.mesh.userData.hpFill.scale.x = ratio;
+                            }
                             if (g.hp <= 0) {
-                                scene.remove(g.mesh);
-                                guards.splice(i, 1);
+                                worldGroup.remove(g.mesh);
+                                guards.splice(j, 1);
+                                state.cash += 30;
+                                syncHud();
+                                notify("+30 💵");
                             }
                             break;
                         }
                     }
                 }
-            });
+
+                if (hit || fb.life <= 0) {
+                    scene.remove(fb.mesh);
+                    fireballs.splice(i, 1);
+                }
+            }
+
+            // ذكاء وهجوم الحراس الأقوياء
+            if (!inMaze) {
+                let anyGuardClose = false;
+                guards.forEach(g => {
+                    if (g.hitTimer > 0) g.hitTimer--;
+                    const d = g.mesh.position.distanceTo(player.position);
+                    if (d < 15) {
+                        anyGuardClose = true;
+                        g.mesh.lookAt(player.position);
+                        if (d > 2.3) {
+                            const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
+                            g.mesh.position.addScaledVector(dir, 0.115);
+                        } else if (g.hitTimer === 0) {
+                            // ضربة قوية وسريعة من الحارس
+                            state.hp -= 18;
+                            g.hitTimer = 32;
+                            playTone(150, 0.14, 'sawtooth', 0.06);
+                            syncHud();
+                            if (state.hp <= 0) respawnPlayer();
+                        }
+                    }
+                });
+                isBattleMusic = anyGuardClose;
+
+                // الروبوتات المعاونة ديال الكلان كيطلقو نار صفراء حتى هوما
+                allyBots.forEach(bot => {
+                    if (bot.atkTimer > 0) bot.atkTimer--;
+                    const targetX = player.position.x + bot.ox;
+                    const targetZ = player.position.z + bot.oz;
+                    bot.mesh.position.x += (targetX - bot.mesh.position.x) * 0.08;
+                    bot.mesh.position.z += (targetZ - bot.mesh.position.z) * 0.08;
+                    bot.mesh.lookAt(player.position);
+
+                    if (bot.atkTimer === 0) {
+                        for (let i = 0; i < guards.length; i++) {
+                            const g = guards[i];
+                            if (bot.mesh.position.distanceTo(g.mesh.position) < 9.5) {
+                                const bDir = new THREE.Vector3().subVectors(g.mesh.position, bot.mesh.position).setY(0).normalize();
+                                spawnFireball(bot.mesh.position, bDir, 12);
+                                bot.atkTimer = 50;
+                                break;
+                            }
+                        }
+                    }
+                });
+            }
 
             renderMinimap();
             renderer.render(scene, camera);
@@ -768,6 +1122,7 @@
     </script>
 </body>
 </html>
+
 
 
 
