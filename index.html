@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="ar">
 <head>
@@ -80,17 +82,21 @@
         #btn-rob { background: #f59e0b; display: none; }
         #btn-drive { background: #3b82f6; display: none; }
 
-        /* نافذة الكلان */
-        #clan-modal {
+        /* نوافذ الكلان وشراء الكوينز */
+        .modal-overlay {
             display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
             z-index: 60; align-items: center; justify-content: center; padding: 16px;
         }
-        .clan-card {
+        .modal-card {
             background: #1e293b; border: 2px solid #22c55e; border-radius: 16px;
             padding: 20px; width: 100%; max-width: 360px; text-align: center;
         }
-        .clan-card h2 { color: #22c55e; margin-bottom: 8px; font-size: 20px; }
-        .clan-card p { color: #cbd5e1; font-size: 12px; margin-bottom: 14px; }
+        .modal-card h2 { color: #22c55e; margin-bottom: 8px; font-size: 20px; }
+        .modal-card p { color: #cbd5e1; font-size: 12px; margin-bottom: 14px; }
+        .modal-card select, .modal-card input {
+            width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px;
+            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px;
+        }
         .clan-option {
             background: #0f172a; border: 1px solid #334155; border-radius: 10px;
             padding: 10px 12px; margin-bottom: 8px; display: flex;
@@ -145,6 +151,7 @@
             <div class="badge">❤️ <span id="hud-hp">100</span></div>
             <div class="badge">💵 <span id="hud-cash">500</span></div>
             <div class="badge">🪙 <span id="hud-coins">50</span></div>
+            <div class="badge" style="background:#0284c7;" onclick="openCoinsModal()">💳 <span id="lbl-coins-btn">Coins +</span></div>
             <div class="badge" onclick="switchWeapon()">🔫 <span id="hud-weap">W1 (15)</span></div>
             <div class="badge" style="background:#7e22ce;" onclick="openClan()">🛡️ <span id="lbl-clan">الكلان</span></div>
             <select class="badge" id="lang-picker" onchange="applyLanguage(this.value)">
@@ -176,9 +183,29 @@
         <div id="joystick-stick"></div>
     </div>
 
+    <!-- نافذة شراء الكوينز -->
+    <div id="coins-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 id="lbl-coins-title">💳 CREDIT CARD - COINS</h2>
+            <p id="lbl-coins-sub">ختار باقة الكوينز وعمر رصيدك</p>
+            <select id="coin-pack">
+                <option value="100">100 Coins</option>
+                <option value="300">300 Coins</option>
+                <option value="750">750 Coins</option>
+            </select>
+            <input type="text" id="card-num" placeholder="Card Number (0000 0000 0000 0000)">
+            <div style="display:flex; gap:8px;">
+                <input type="text" id="card-cvc" placeholder="CVC">
+                <input type="text" id="card-exp" placeholder="MM/YY">
+            </div>
+            <button class="btn-primary" onclick="confirmCoins()" id="lbl-buy-btn">شراء الكوينز ✓</button>
+            <button class="btn-close" onclick="closeCoinsModal()" id="lbl-coins-close">إغلاق</button>
+        </div>
+    </div>
+
     <!-- نافذة الكلان والروبوتات المعاونة -->
-    <div id="clan-modal">
-        <div class="clan-card">
+    <div id="clan-modal" class="modal-overlay">
+        <div class="modal-card">
             <h2 id="lbl-clan-title">🛡️ الكلان والروبوتات</h2>
             <p id="lbl-clan-sub">ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب</p>
 
@@ -203,7 +230,9 @@
         // ================= الترجمة الكاملة للواجهة والأزرار =================
         const LANGS = {
             darija: {
-                hit: "ضرب", rob: "سرقة", drive: "سيارة", clan: "الكلان",
+                hit: "ضرب", rob: "سرقة", drive: "سيارة", clan: "الكلان", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "ختار باقة الكوينز وعمر رصيدك",
+                buyBtn: "شراء الكوينز ✓", bought: "تزادو ليك {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
                 clanSub: "ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب",
                 join: "انضمام", joined: "دخلتي للكلان! الروبوتات كيعاونوك دابا",
@@ -212,7 +241,9 @@
                 respawn: "نزل ليك الـ HP للصفر! رجعتي لبلاصتك"
             },
             ar: {
-                hit: "هجوم", rob: "سرقة", drive: "سيارة", clan: "الكلان",
+                hit: "هجوم", rob: "سرقة", drive: "سيارة", clan: "الكلان", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "اختر باقة الكوينز وأضف الرصيد",
+                buyBtn: "شراء الكوينز ✓", bought: "تمت إضافة {n} كوينز 🪙!",
                 clanTitle: "🛡️ الكلان والروبوتات",
                 clanSub: "اختر أحد هذه الكلانات الـ 3 لينضم معك روبوتات يساعدونك في اللعب",
                 join: "انضمام", joined: "انضممت للكلان! الروبوتات تساعدك الآن",
@@ -221,7 +252,9 @@
                 respawn: "انتهت طاقتك! تمت إعادة إحيائك"
             },
             fr: {
-                hit: "Frapper", rob: "Voler", drive: "Voiture", clan: "Clan",
+                hit: "Frapper", rob: "Voler", drive: "Voiture", clan: "Clan", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Choisis un pack de Coins",
+                buyBtn: "Acheter Coins ✓", bought: "+{n} Coins ajoutés 🪙 !",
                 clanTitle: "🛡️ Clan & Bots",
                 clanSub: "Choisis l'un des 3 clans pour avoir des bots alliés avec toi",
                 join: "Rejoindre", joined: "Clan rejoint ! Les bots t'aident",
@@ -230,7 +263,9 @@
                 respawn: "HP à 0 ! Réapparition..."
             },
             en: {
-                hit: "Hit", rob: "Steal", drive: "Car", clan: "Clan",
+                hit: "Hit", rob: "Steal", drive: "Car", clan: "Clan", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Select a Coins pack to top up",
+                buyBtn: "Buy Coins ✓", bought: "Added {n} Coins 🪙!",
                 clanTitle: "🛡️ Clan & Bots",
                 clanSub: "Pick one of these 3 clans to spawn bot teammates that help you",
                 join: "Join", joined: "Joined clan! Bots are helping you now",
@@ -239,492 +274,13 @@
                 respawn: "Out of HP! Respawning..."
             },
             es: {
-                hit: "Golpear", rob: "Robar", drive: "Coche", clan: "Clan",
+                hit: "Golpear", rob: "Robar", drive: "Coche", clan: "Clan", coinsBtn: "Coins +",
+                coinsTitle: "💳 CREDIT CARD - COINS", coinsSub: "Elige un paquete de Coins",
+                buyBtn: "Comprar Coins ✓", bought: "¡+{n} Coins añadidos 🪙!",
                 clanTitle: "🛡️ Clan y Bots",
                 clanSub: "Elige uno de estos 3 clanes para tener bots aliados",
                 join: "Unirse", joined: "¡Te uniste al clan! Los bots te ayudan",
                 close: "Cerrar", needGuards: "¡Elimina a los guardias antes de robar!",
-                robCash: "¡Robaste +100 💵!", robCoins: "¡Robaste +10 🪙!",
-                respawn: "¡Sin vida! Reapareciendo..."
-            },
-            tr: {
-                hit: "Vur", rob: "Çal", drive: "Araba", clan: "Klan",
-                clanTitle: "🛡️ Klan ve Botlar",
-                clanSub: "Sana yardım edecek bot takım arkadaşları için 3 klandan birini seç",
-                join: "Katıl", joined: "Klana katıldın! Botlar yardım ediyor",
-                close: "Kapat", needGuards: "Çalmadan önce korumaları yen!",
-                robCash: "+100 💵 çalındı!", robCoins: "+10 🪙 çalındı!",
-                respawn: "Can bitti! Yeniden doğuyorsun..."
-            }
-        };
-
-        let curLang = 'darija';
-        function applyLanguage(code) {
-            curLang = code;
-            const t = LANGS[code] || LANGS.darija;
-            document.getElementById('lbl-hit').innerText = t.hit;
-            document.getElementById('lbl-rob').innerText = t.rob;
-            document.getElementById('lbl-drive').innerText = t.drive;
-            document.getElementById('lbl-clan').innerText = t.clan;
-            document.getElementById('lbl-clan-title').innerText = t.clanTitle;
-            document.getElementById('lbl-clan-sub').innerText = t.clanSub;
-            document.getElementById('lbl-join-1').innerText = t.join;
-            document.getElementById('lbl-join-2').innerText = t.join;
-            document.getElementById('lbl-join-3').innerText = t.join;
-            document.getElementById('lbl-close').innerText = t.close;
-        }
-
-        function notify(msg) {
-            const el = document.getElementById('banner');
-            el.innerText = msg;
-            el.style.display = 'block';
-            clearTimeout(notify._t);
-            notify._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
-        }
-
-        // ================= الحسابات وحفظ التقدم =================
-        const WEAPONS = [
-            { label: "W1 (15)", dmg: 15 },
-            { label: "W2 (20)", dmg: 20 },
-            { label: "W3 (50)", dmg: 50 }
-        ];
-
-        let state = {
-            email: "",
-            hp: 100,
-            cash: 500,
-            coins: 50,
-            weapIdx: 0,
-            clan: null,
-            x: 0,
-            z: 0
-        };
-
-        function switchAuthView(forgot) {
-            document.getElementById('login-view').style.display = forgot ? 'none' : 'block';
-            document.getElementById('forgot-view').style.display = forgot ? 'block' : 'none';
-        }
-
-        function handleReset() {
-            const em = document.getElementById('forgot-email').value.trim();
-            const pw = document.getElementById('forgot-pass').value;
-            if (!em || !pw) return notify("عمر الإيميل والكود الجديد");
-            localStorage.setItem("bzt_code_" + em, pw);
-            notify("تبدل الكود بنجاح ✓");
-            switchAuthView(false);
-        }
-
-        function handleLogin() {
-            const em = document.getElementById('login-email').value.trim();
-            const pw = document.getElementById('login-pass').value;
-            if (!em || !pw) return notify("دخل الإيميل والكود السري");
-
-            const savedCode = localStorage.getItem("bzt_code_" + em);
-            if (savedCode && savedCode !== pw) return notify("الكود غالط! جرب Oublié le code");
-            localStorage.setItem("bzt_code_" + em, pw);
-
-            const savedState = localStorage.getItem("bzt_state_" + em);
-            if (savedState) {
-                state = Object.assign(state, JSON.parse(savedState));
-            }
-            state.email = em;
-
-            document.getElementById('auth-screen').style.display = 'none';
-            document.getElementById('hud').style.display = 'flex';
-            document.getElementById('action-pad').style.display = 'flex';
-            document.getElementById('joystick-area').style.display = 'block';
-
-            syncHud();
-            startWorld();
-        }
-
-        function syncHud() {
-            document.getElementById('hud-hp').innerText = Math.max(0, Math.round(state.hp));
-            document.getElementById('hud-cash').innerText = state.cash;
-            document.getElementById('hud-coins').innerText = state.coins;
-            document.getElementById('hud-weap').innerText = WEAPONS[state.weapIdx].label;
-            if (state.email) {
-                localStorage.setItem("bzt_state_" + state.email, JSON.stringify(state));
-            }
-        }
-
-        function switchWeapon() {
-            state.weapIdx = (state.weapIdx + 1) % WEAPONS.length;
-            syncHud();
-        }
-
-        // ================= الكلان والروبوتات المعاونة =================
-        function openClan() { document.getElementById('clan-modal').style.display = 'flex'; }
-        function closeClan() { document.getElementById('clan-modal').style.display = 'none'; }
-
-        function joinClan(clanName) {
-            state.clan = clanName;
-            syncHud();
-            spawnAllyBots();
-            closeClan();
-            notify(LANGS[curLang].joined);
-        }
-
-        // ================= عالم 3D، الحراس، الروبوتات والسرقة =================
-        let scene, camera, renderer, player;
-        let shops = [], guards = [], allyBots = [], cars = [];
-        let nearbyShop = null, nearbyCar = null, drivingCar = null;
-        let keys = {}, joyDir = { x: 0, z: 0 };
-
-        function makeChar(headHex, bodyHex) {
-            const g = new THREE.Group();
-            const body = new THREE.Mesh(
-                new THREE.BoxGeometry(1.2, 1.8, 0.8),
-                new THREE.MeshLambertMaterial({ color: bodyHex })
-            );
-            body.position.y = 0.9;
-            const head = new THREE.Mesh(
-                new THREE.BoxGeometry(0.9, 0.9, 0.9),
-                new THREE.MeshLambertMaterial({ color: headHex })
-            );
-            head.position.y = 2.25;
-            g.add(body, head);
-            return g;
-        }
-
-        function addGuard(x, z, shopObj) {
-            const mesh = makeChar(0x1e293b, 0xdc2626);
-            mesh.position.set(x, 0, z);
-            scene.add(mesh);
-            guards.push({ mesh, hp: 60, shop: shopObj, hitTimer: 0, baseX: x, baseZ: z });
-        }
-
-        function spawnAllyBots() {
-            allyBots.forEach(b => scene.remove(b.mesh));
-            allyBots = [];
-            if (!state.clan || !scene) return;
-
-            const offsets = [[-3, -2], [3, -2]];
-            offsets.forEach(([ox, oz]) => {
-                const mesh = makeChar(0x38bdf8, 0x16a34a);
-                mesh.position.set(player.position.x + ox, 0, player.position.z + oz);
-                scene.add(mesh);
-                allyBots.push({ mesh, ox, oz, atkTimer: 0 });
-            });
-        }
-
-        function addShop(x, z, colorHex, rewardType) {
-            const group = new THREE.Group();
-            const wall = new THREE.Mesh(
-                new THREE.BoxGeometry(10, 7, 10),
-                new THREE.MeshLambertMaterial({ color: colorHex })
-            );
-            wall.position.y = 3.5;
-
-            const frame = new THREE.Mesh(
-                new THREE.BoxGeometry(2.8, 3.6, 0.2),
-                new THREE.MeshBasicMaterial({ color: 0x22c55e })
-            );
-            frame.position.set(0, 1.8, 5.05);
-
-            const door = new THREE.Mesh(
-                new THREE.BoxGeometry(2.3, 3.3, 0.35),
-                new THREE.MeshBasicMaterial({ color: 0x0f172a })
-            );
-            door.position.set(0, 1.65, 5.12);
-
-            group.add(wall, frame, door);
-            group.position.set(x, 0, z);
-            scene.add(group);
-
-            const shopObj = { x, z, doorX: x, doorZ: z + 6.3, rewardType };
-            shops.push(shopObj);
-
-            // حارسين قدام باب كل محل
-            addGuard(x - 2.4, z + 7.2, shopObj);
-            addGuard(x + 2.4, z + 7.2, shopObj);
-        }
-
-        function addCar(x, z, colorHex) {
-            const car = new THREE.Group();
-            const body = new THREE.Mesh(
-                new THREE.BoxGeometry(2.5, 0.95, 4.4),
-                new THREE.MeshLambertMaterial({ color: colorHex })
-            );
-            body.position.y = 0.65;
-            const roof = new THREE.Mesh(
-                new THREE.BoxGeometry(2.0, 0.75, 2.2),
-                new THREE.MeshLambertMaterial({ color: 0x1e293b })
-            );
-            roof.position.set(0, 1.4, -0.2);
-            car.add(body, roof);
-            car.position.set(x, 0, z);
-            scene.add(car);
-            cars.push(car);
-        }
-
-        function startWorld() {
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x7dd3fc);
-            scene.fog = new THREE.Fog(0x7dd3fc, 45, 165);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            document.getElementById('game-canvas-wrap').appendChild(renderer.domElement);
-
-            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-            const sun = new THREE.DirectionalLight(0xffffff, 0.8);
-            sun.position.set(25, 45, 20);
-            scene.add(sun);
-
-            const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(280, 280),
-                new THREE.MeshLambertMaterial({ color: 0x16a34a })
-            );
-            ground.rotation.x = -Math.PI / 2;
-            scene.add(ground);
-
-            player = makeChar(0xfacc15, 0x2563eb);
-            player.position.set(state.x || 0, 0, state.z || 0);
-            scene.add(player);
-
-            // محلات للكاش (+100) ومحلات للكوينز (+10)
-            addShop(-22, -22, 0x2563eb, 'cash');
-            addShop(24, -22, 0x7c3aed, 'coins');
-            addShop(-22, 24, 0xea580c, 'cash');
-            addShop(24, 24, 0x0d9488, 'coins');
-
-            // 3 أنواع طوموبيلات بلا شعارات
-            addCar(8, -8, 0xef4444);
-            addCar(-9, 9, 0x3b82f6);
-            addCar(11, 14, 0xf59e0b);
-
-            if (state.clan) spawnAllyBots();
-
-            bindInputs();
-            loop();
-        }
-
-        function bindInputs() {
-            window.addEventListener('keydown', e => {
-                keys[e.key.toLowerCase()] = true;
-                if (e.code === 'Space') doAttack();
-                if (e.key.toLowerCase() === 'e') doRobbery();
-                if (e.key.toLowerCase() === 'f') doToggleCar();
-            });
-            window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
-            const area = document.getElementById('joystick-area');
-            const stick = document.getElementById('joystick-stick');
-            let dragging = false;
-
-            area.addEventListener('touchstart', e => { dragging = true; moveStick(e.touches[0]); });
-            area.addEventListener('touchmove', e => {
-                if (!dragging) return;
-                e.preventDefault();
-                moveStick(e.touches[0]);
-            });
-            area.addEventListener('touchend', () => {
-                dragging = false;
-                joyDir = { x: 0, z: 0 };
-                stick.style.transform = 'translate(0px, 0px)';
-            });
-
-            function moveStick(touch) {
-                const rect = area.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                let dx = touch.clientX - cx;
-                let dy = touch.clientY - cy;
-                const maxR = 36;
-                const dist = Math.hypot(dx, dy);
-                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-                stick.style.transform = `translate(${dx}px, ${dy}px)`;
-                joyDir.x = dx / maxR;
-                joyDir.z = dy / maxR;
-            }
-        }
-
-        function doAttack() {
-            const dmg = WEAPONS[state.weapIdx].dmg;
-            for (let i = guards.length - 1; i >= 0; i--) {
-                const g = guards[i];
-                if (player.position.distanceTo(g.mesh.position) < 4.5) {
-                    g.hp -= dmg;
-                    if (g.hp <= 0) {
-                        scene.remove(g.mesh);
-                        guards.splice(i, 1);
-                        state.cash += 25;
-                        syncHud();
-                        notify("+25 💵");
-                    }
-                }
-            }
-        }
-
-        function doRobbery() {
-            if (!nearbyShop) return;
-            const aliveHere = guards.some(g => g.shop === nearbyShop);
-            if (aliveHere) {
-                return notify(LANGS[curLang].needGuards);
-            }
-            if (nearbyShop.rewardType === 'cash') {
-                state.cash += 100;
-                notify(LANGS[curLang].robCash);
-            } else {
-                state.coins += 10;
-                notify(LANGS[curLang].robCoins);
-            }
-            syncHud();
-
-            const target = nearbyShop;
-            setTimeout(() => {
-                if (!guards.some(g => g.shop === target)) {
-                    addGuard(target.x - 2.2, target.z + 7.2, target);
-                    addGuard(target.x + 2.2, target.z + 7.2, target);
-                }
-            }, 18000);
-        }
-
-        function doToggleCar() {
-            if (drivingCar) {
-                drivingCar = null;
-                player.visible = true;
-                player.position.x += 2.2;
-            } else if (nearbyCar) {
-                drivingCar = nearbyCar;
-                player.visible = false;
-            }
-        }
-
-        function respawnPlayer() {
-            notify(LANGS[curLang].respawn);
-            state.hp = 100;
-            player.position.set(0, 0, 0);
-            syncHud();
-        }
-
-        const miniCanvas = document.getElementById('minimap');
-        const miniCtx = miniCanvas.getContext('2d');
-
-        function renderMinimap() {
-            miniCtx.clearRect(0, 0, 104, 104);
-            const span = 75;
-            const mapCoord = v => ((v + span) / (span * 2)) * 104;
-
-            shops.forEach(s => {
-                miniCtx.fillStyle = s.rewardType === 'cash' ? '#3b82f6' : '#a855f7';
-                miniCtx.fillRect(mapCoord(s.x) - 5, mapCoord(s.z) - 5, 10, 10);
-            });
-
-            guards.forEach(g => {
-                miniCtx.fillStyle = '#ef4444';
-                miniCtx.fillRect(mapCoord(g.mesh.position.x) - 2, mapCoord(g.mesh.position.z) - 2, 4, 4);
-            });
-
-            allyBots.forEach(b => {
-                miniCtx.fillStyle = '#38bdf8';
-                miniCtx.fillRect(mapCoord(b.mesh.position.x) - 2, mapCoord(b.mesh.position.z) - 2, 4, 4);
-            });
-
-            miniCtx.fillStyle = '#22c55e';
-            miniCtx.beginPath();
-            miniCtx.arc(mapCoord(player.position.x), mapCoord(player.position.z), 4, 0, Math.PI * 2);
-            miniCtx.fill();
-        }
-
-        function loop() {
-            requestAnimationFrame(loop);
-
-            let mx = joyDir.x;
-            let mz = joyDir.z;
-            if (keys['w'] || keys['arrowup']) mz = -1;
-            if (keys['s'] || keys['arrowdown']) mz = 1;
-            if (keys['a'] || keys['arrowleft']) mx = -1;
-            if (keys['d'] || keys['arrowright']) mx = 1;
-
-            const spd = drivingCar ? 0.44 : 0.22;
-            if (mx !== 0 || mz !== 0) {
-                const len = Math.hypot(mx, mz);
-                const dx = (mx / len) * spd;
-                const dz = (mz / len) * spd;
-
-                if (drivingCar) {
-                    drivingCar.position.x += dx;
-                    drivingCar.position.z += dz;
-                    drivingCar.rotation.y = Math.atan2(dx, dz);
-                    player.position.copy(drivingCar.position);
-                } else {
-                    player.position.x += dx;
-                    player.position.z += dz;
-                    player.rotation.y = Math.atan2(dx, dz);
-                }
-                state.x = Math.round(player.position.x);
-                state.z = Math.round(player.position.z);
-            }
-
-            camera.position.set(player.position.x, player.position.y + 18, player.position.z + 22);
-            camera.lookAt(player.position);
-
-            // التحقق من القرب من المحلات والسيارات
-            nearbyShop = shops.find(s => Math.hypot(player.position.x - s.doorX, player.position.z - s.doorZ) < 4.5) || null;
-            document.getElementById('btn-rob').style.display = nearbyShop ? 'flex' : 'none';
-
-            nearbyCar = cars.find(c => player.position.distanceTo(c.position) < 4.2) || null;
-            document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
-
-            // حركة الحراس وهجومهم على اللاعب
-            guards.forEach(g => {
-                if (g.hitTimer > 0) g.hitTimer--;
-                const d = g.mesh.position.distanceTo(player.position);
-                if (d < 12) {
-                    g.mesh.lookAt(player.position);
-                    if (d > 2.4) {
-                        const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
-                        g.mesh.position.addScaledVector(dir, 0.085);
-                    } else if (g.hitTimer === 0) {
-                        state.hp -= 10;
-                        g.hitTimer = 45;
-                        syncHud();
-                        if (state.hp <= 0) respawnPlayer();
-                    }
-                }
-            });
-
-            // حركة الروبوتات المعاونة ومساعدتك ضد الحراس القريبين
-            allyBots.forEach(bot => {
-                if (bot.atkTimer > 0) bot.atkTimer--;
-                const targetX = player.position.x + bot.ox;
-                const targetZ = player.position.z + bot.oz;
-                bot.mesh.position.x += (targetX - bot.mesh.position.x) * 0.08;
-                bot.mesh.position.z += (targetZ - bot.mesh.position.z) * 0.08;
-                bot.mesh.lookAt(player.position);
-
-                if (bot.atkTimer === 0) {
-                    for (let i = guards.length - 1; i >= 0; i--) {
-                        const g = guards[i];
-                        if (bot.mesh.position.distanceTo(g.mesh.position) < 5.5) {
-                            g.hp -= 15;
-                            bot.atkTimer = 35;
-                            if (g.hp <= 0) {
-                                scene.remove(g.mesh);
-                                guards.splice(i, 1);
-                            }
-                            break;
-                        }
-                    }
-                }
-            });
-
-            renderMinimap();
-            renderer.render(scene, camera);
-        }
-
-        window.addEventListener('resize', () => {
-            if (!camera || !renderer) return;
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
-</body>
-</html>
-
+                robCash: "¡Robaste +100 💵
 
 
