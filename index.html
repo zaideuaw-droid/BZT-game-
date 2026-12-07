@@ -3,148 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BZT 3D WORLD - Full Version</title>
+    <title>BZT 3D WORLD</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { overflow: hidden; background: #0f0f1a; color: white; }
-        #game-container { width: 100vw; height: 100vh; display: block; }
+        body { overflow: hidden; background: #0f172a; color: #f8fafc; }
+        #game-canvas-wrap { width: 100vw; height: 100vh; display: block; }
 
-        /* شاشة الدخول واستعادة الكود */
-        #login-screen {
-            position: fixed; inset: 0; background: #0a0a14; z-index: 100;
+        /* شاشة الدخول واسترجاع الكود */
+        #auth-screen {
+            position: fixed; inset: 0; background: #090d16; z-index: 100;
             display: flex; align-items: center; justify-content: center; padding: 20px;
         }
-        .box {
-            background: #16213e; border: 2px solid #00ff88; border-radius: 16px;
-            padding: 25px; width: 100%; max-width: 360px; text-align: center; box-shadow: 0 0 25px rgba(0,255,136,0.2);
+        .auth-card {
+            background: #1e293b; border: 2px solid #22c55e; border-radius: 16px;
+            padding: 24px; width: 100%; max-width: 360px; text-align: center;
         }
-        .box h1 { color: #00ff88; margin-bottom: 8px; font-size: 24px; }
-        .box p { font-size: 13px; color: #bbb; margin-bottom: 15px; }
-        .box input {
-            width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px;
-            border: 1px solid #333; background: #090912; color: white; font-size: 14px;
+        .auth-card h1 { color: #22c55e; margin-bottom: 8px; font-size: 24px; }
+        .auth-card p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
+        .auth-card input {
+            width: 100%; padding: 11px; margin-bottom: 10px; border-radius: 8px;
+            border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px;
         }
-        .btn-main {
-            width: 100%; padding: 12px; background: #00ff88; color: #000; font-weight: bold;
-            border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-bottom: 10px;
+        .btn-primary {
+            width: 100%; padding: 12px; border: none; border-radius: 8px;
+            background: #22c55e; color: #052e16; font-weight: bold; font-size: 15px; cursor: pointer;
         }
-        .link-btn { color: #00ff88; font-size: 13px; text-decoration: underline; cursor: pointer; background: none; border: none; }
+        .link-btn {
+            background: none; border: none; color: #4ade80; text-decoration: underline;
+            font-size: 13px; margin-top: 10px; cursor: pointer;
+        }
 
-        /* واجهة اللعب HUD */
+        /* شريط المعلومات العلوي */
         #hud {
             position: fixed; top: 10px; left: 10px; right: 10px; display: none;
-            justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10;
+            justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 20;
         }
-        .stats-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; max-width: 72%; }
-        .pill {
-            background: rgba(0, 0, 0, 0.8); border: 1px solid rgba(255,255,255,0.2);
-            padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;
-            display: flex; align-items: center; gap: 4px; color: white; cursor: pointer;
+        .hud-left { display: flex; flex-wrap: wrap; gap: 6px; max-width: 72%; pointer-events: auto; }
+        .badge {
+            background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: bold;
+            display: flex; align-items: center; gap: 4px; color: #fff; cursor: pointer;
         }
-        select.pill { border-color: #00ff88; background: #16213e; }
+        select.badge { background: #1e293b; border-color: #22c55e; }
 
-        /* الخريطة المصغرة Minimap */
-        #minimap-wrap {
-            width: 105px; height: 105px; border: 2px solid #00ff88; border-radius: 12px;
-            background: rgba(10, 20, 15, 0.85); overflow: hidden; pointer-events: auto;
+        /* الخريطة المصغرة */
+        #minimap-box {
+            width: 104px; height: 104px; border-radius: 12px; border: 2px solid #22c55e;
+            background: rgba(6, 24, 15, 0.88); overflow: hidden; pointer-events: auto;
         }
         #minimap { width: 100%; height: 100%; }
 
-        /* عصا التحكم Joystick */
-        #joystick-zone {
-            position: fixed; bottom: 25px; right: 25px; width: 115px; height: 115px;
-            background: rgba(255, 255, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.35);
-            border-radius: 50%; display: none; touch-action: none; z-index: 20;
+        /* عصا التحكم الدائرية (Joystick) */
+        #joystick-area {
+            position: fixed; bottom: 26px; right: 26px; width: 124px; height: 124px;
+            border-radius: 50%; background: rgba(255, 255, 255, 0.14);
+            border: 2px solid rgba(255, 255, 255, 0.35); display: none; touch-action: none; z-index: 25;
         }
-        #joystick-knob {
-            position: absolute; top: 32px; left: 32px; width: 48px; height: 48px;
-            background: rgba(0, 255, 136, 0.75); border-radius: 50%; pointer-events: none;
+        #joystick-stick {
+            position: absolute; top: 37px; left: 37px; width: 50px; height: 50px;
+            border-radius: 50%; background: rgba(34, 197, 94, 0.85);
+            border: 2px solid #fff; pointer-events: none;
         }
 
-        /* أزرار التحكم */
-        #controls {
-            position: fixed; bottom: 25px; left: 20px; display: none; gap: 10px; z-index: 20; align-items: flex-end;
+        /* أزرار الأكشن */
+        #action-pad {
+            position: fixed; bottom: 26px; left: 20px; display: none; gap: 10px; z-index: 25;
         }
-        .act-btn {
-            width: 62px; height: 62px; border-radius: 50%; border: 2px solid white;
-            color: white; font-weight: bold; font-size: 12px; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        .circle-btn {
+            width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff;
+            color: #fff; font-weight: bold; font-size: 12px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
         }
-        #btn-attack { background: #e74c3c; }
-        #btn-steal { background: #f39c12; display: none; }
-        #btn-car { background: #3498db; display: none; }
-        #btn-mic { background: #2ecc71; width: 48px; height: 48px; font-size: 16px; display: none; }
-        #btn-mic.muted { background: #7f8c8d; }
+        #btn-hit { background: #ef4444; }
+        #btn-rob { background: #f59e0b; display: none; }
+        #btn-drive { background: #3b82f6; display: none; }
 
-        /* النوافذ المنبثقة (الكلان والتفاعل مع اللاعبين) */
-        .modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 50;
-            align-items: center; justify-content: center; padding: 15px;
+        /* نافذة الكلان */
+        #clan-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+            z-index: 60; align-items: center; justify-content: center; padding: 16px;
         }
-        .modal-box {
-            background: #16213e; border: 2px solid #00ff88; border-radius: 15px; padding: 20px;
-            width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto; text-align: center;
+        .clan-card {
+            background: #1e293b; border: 2px solid #22c55e; border-radius: 16px;
+            padding: 20px; width: 100%; max-width: 360px; text-align: center;
         }
-        .modal-box h2 { color: #00ff88; margin-bottom: 10px; font-size: 20px; }
-        .modal-box input { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #444; background: #0a0a14; color: white; }
-        .card-item {
-            background: #0f0f1a; padding: 10px; margin: 6px 0; border-radius: 8px; border: 1px solid #2a2a4a;
-            display: flex; justify-content: space-between; align-items: center; text-align: right; font-size: 13px;
+        .clan-card h2 { color: #22c55e; margin-bottom: 8px; font-size: 20px; }
+        .clan-card p { color: #cbd5e1; font-size: 12px; margin-bottom: 14px; }
+        .clan-option {
+            background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 8px; display: flex;
+            justify-content: space-between; align-items: center;
         }
-        .btn-xs { padding: 6px 10px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; font-size: 12px; }
-        .btn-g { background: #00ff88; color: black; }
-        .btn-r { background: #e74c3c; color: white; }
-        .btn-b { background: #3498db; color: white; }
+        .btn-sm {
+            padding: 6px 12px; border-radius: 7px; border: none; font-weight: bold;
+            font-size: 12px; cursor: pointer; background: #22c55e; color: #052e16;
+        }
+        .btn-close {
+            width: 100%; margin-top: 10px; padding: 9px; border-radius: 8px; border: none;
+            background: #ef4444; color: #fff; font-weight: bold; cursor: pointer;
+        }
 
-        /* قائمة 3 نقط فوق اللاعبين القريبين */
-        #nearby-player-menu {
-            position: fixed; top: 65px; right: 15px; background: rgba(22, 33, 62, 0.95);
-            border: 1px solid #00ff88; border-radius: 12px; padding: 10px; display: none; z-index: 30;
-            width: 200px; text-align: center;
-        }
-        #toast {
-            position: fixed; top: 65px; left: 50%; transform: translateX(-50%);
-            background: rgba(0,0,0,0.9); color: #00ff88; padding: 8px 16px; border-radius: 20px;
-            font-size: 13px; font-weight: bold; display: none; z-index: 80; border: 1px solid #00ff88;
+        /* رسالة تنبيه سريعة */
+        #banner {
+            position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92); color: #4ade80; border: 1px solid #22c55e;
+            padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: bold;
+            display: none; z-index: 70; white-space: nowrap;
         }
     </style>
 </head>
 <body>
 
-    <!-- شاشة الدخول -->
-    <div id="login-screen">
-        <div class="box" id="login-form">
+    <!-- تسجيل الدخول واسترجاع الكود -->
+    <div id="auth-screen">
+        <div class="auth-card" id="login-view">
             <h1>BZT 3D WORLD</h1>
-            <p id="txt-login-sub">دخل الإيميل وكود سري باش تحفظ بلاصتك وريسباونك</p>
-            <input type="email" id="email-in" placeholder="email@example.com">
-            <input type="text" id="name-in" placeholder="اسم اللاعب ديالك (مثال: Zaize)">
-            <input type="password" id="pass-in" placeholder="كود سري">
-            <button class="btn-main" onclick="login()" id="txt-enter">دخول ▶</button>
-            <button class="link-btn" onclick="toggleReset(true)" id="txt-forgot">Oublié le code?</button>
+            <p id="lbl-login-desc">دخل الإيميل والكود السري باش تحفظ التقدم ديالك</p>
+            <input type="email" id="login-email" placeholder="email@example.com">
+            <input type="password" id="login-pass" placeholder="كود سري">
+            <button class="btn-primary" onclick="handleLogin()" id="lbl-login-btn">دخول ▶</button>
+            <button class="link-btn" onclick="switchAuthView(true)" id="lbl-forgot">Oublié le code</button>
         </div>
 
-        <div class="box" id="reset-form" style="display:none;">
+        <div class="auth-card" id="forgot-view" style="display:none;">
             <h1>Oublié le code</h1>
             <p>دخل الإيميل ديالك ودير كود جديد</p>
-            <input type="email" id="reset-email" placeholder="email@example.com">
-            <input type="password" id="reset-pass" placeholder="كود جديد">
-            <button class="btn-main" onclick="resetCode()">تحديث الكود ✓</button>
-            <button class="link-btn" onclick="toggleReset(false)">رجوع لتسجيل الدخول</button>
+            <input type="email" id="forgot-email" placeholder="email@example.com">
+            <input type="password" id="forgot-pass" placeholder="كود جديد">
+            <button class="btn-primary" onclick="handleReset()">تحديث الكود ✓</button>
+            <button class="link-btn" onclick="switchAuthView(false)">رجوع لتسجيل الدخول</button>
         </div>
     </div>
 
-    <div id="toast"></div>
+    <div id="banner"></div>
 
     <!-- واجهة اللعب -->
     <div id="hud">
-        <div class="stats-group">
-            <div class="pill">❤️ <span id="val-hp">100</span></div>
-            <div class="pill">💵 <span id="val-cash">500</span></div>
-            <div class="pill">🪙 <span id="val-coins">50</span></div>
-            <div class="pill" style="background:#8e44ad;" onclick="openClanModal()">🛡️ <span id="txt-clan">Clan</span></div>
-            <div class="pill" onclick="cycleWeapon()">🔫 <span id="val-weapon">W1 (15)</span></div>
-            <select class="pill" id="lang-select" onchange="setLanguage(this.value)">
+        <div class="hud-left">
+            <div class="badge">❤️ <span id="hud-hp">100</span></div>
+            <div class="badge">💵 <span id="hud-cash">500</span></div>
+            <div class="badge">🪙 <span id="hud-coins">50</span></div>
+            <div class="badge" onclick="switchWeapon()">🔫 <span id="hud-weap">W1 (15)</span></div>
+            <div class="badge" style="background:#7e22ce;" onclick="openClan()">🛡️ <span id="lbl-clan">الكلان</span></div>
+            <select class="badge" id="lang-picker" onchange="applyLanguage(this.value)">
                 <option value="darija">الدارجة</option>
                 <option value="ar">العربية</option>
                 <option value="fr">Français</option>
@@ -153,676 +156,564 @@
                 <option value="tr">Türkçe</option>
             </select>
         </div>
-        <div id="minimap-wrap">
-            <canvas id="minimap" width="105" height="105"></canvas>
+        <div id="minimap-box">
+            <canvas id="minimap" width="104" height="104"></canvas>
         </div>
     </div>
 
-    <!-- قائمة 3 نقط للاعب القريب (تحويل الفلوس / بلوك) -->
-    <div id="nearby-player-menu">
-        <div style="font-size:12px; color:#00ff88; margin-bottom:6px;">⋮ <span id="near-p-name">Player</span></div>
-        <button class="btn-xs btn-g" style="width:100%; margin-bottom:5px;" onclick="sendMoneyToNear()" id="txt-send-money">تحويل 50 💵</button>
-        <button class="btn-xs btn-r" style="width:100%;" onclick="blockNearPlayer()" id="txt-block">بلوكي اللاعب 🚫</button>
-    </div>
-
-    <!-- حاوية 3D -->
-    <div id="game-container"></div>
+    <!-- ساحة 3D -->
+    <div id="game-canvas-wrap"></div>
 
     <!-- أزرار التحكم -->
-    <div id="controls">
-        <button class="act-btn" id="btn-attack" onclick="attackAction()">🔥<span id="txt-attack">ضرب</span></button>
-        <button class="act-btn" id="btn-steal" onclick="stealAction()">💰<span id="txt-steal">سرقة</span></button>
-        <button class="act-btn" id="btn-car" onclick="carAction()">🚗<span id="txt-car">سيارة</span></button>
-        <button class="act-btn" id="btn-mic" onclick="toggleMic()">🎤</button>
+    <div id="action-pad">
+        <button class="circle-btn" id="btn-hit" onclick="doAttack()">🔥<span id="lbl-hit">ضرب</span></button>
+        <button class="circle-btn" id="btn-rob" onclick="doRobbery()">💰<span id="lbl-rob">سرقة</span></button>
+        <button class="circle-btn" id="btn-drive" onclick="doToggleCar()">🚗<span id="lbl-drive">سيارة</span></button>
     </div>
 
-    <!-- عصا التحكم -->
-    <div id="joystick-zone"><div id="joystick-knob"></div></div>
+    <!-- عصا التحكم الدائرية -->
+    <div id="joystick-area">
+        <div id="joystick-stick"></div>
+    </div>
 
-    <!-- نافذة الكلانات -->
-    <div id="clan-modal" class="modal">
-        <div class="modal-box">
-            <h2 id="txt-clan-header">🛡️ نظام الكلانات</h2>
-            <p id="clan-info-text" style="font-size:12px; color:#ccc; margin-bottom:12px;"></p>
+    <!-- نافذة الكلان والروبوتات المعاونة -->
+    <div id="clan-modal">
+        <div class="clan-card">
+            <h2 id="lbl-clan-title">🛡️ الكلان والروبوتات</h2>
+            <p id="lbl-clan-sub">ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب</p>
 
-            <!-- إنشاء كلان (يظهر عند الوصول لـ 200 كوينز) -->
-            <div id="create-clan-section" style="display:none; margin-bottom:15px; border-bottom:1px solid #333; padding-bottom:12px;">
-                <input type="text" id="clan-name-input" placeholder="سمية الكلان الجديد...">
-                <button class="btn-main" onclick="createNewClan()">إنشاء كلان (200 🪙)</button>
+            <div class="clan-option">
+                <div><strong>🐺 BZT Wolves</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <button class="btn-sm" onclick="joinClan('BZT Wolves')" id="lbl-join-1">انضمام</button>
+            </div>
+            <div class="clan-option">
+                <div><strong>🦁 Atlas Crew</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <button class="btn-sm" onclick="joinClan('Atlas Crew')" id="lbl-join-2">انضمام</button>
+            </div>
+            <div class="clan-option">
+                <div><strong>🦅 Rabat Hawks</strong><br><small style="color:#94a3b8;">+2 روبوتات معاونين</small></div>
+                <button class="btn-sm" onclick="joinClan('Rabat Hawks')" id="lbl-join-3">انضمام</button>
             </div>
 
-            <!-- تفاصيل كلان اللاعب الحالي -->
-            <div id="my-clan-section" style="display:none; margin-bottom:15px; text-align:right;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <strong style="color:#00ff88;" id="my-clan-title"></strong>
-                    <button class="btn-xs btn-b" onclick="startClanOnline()">أونلاين + مايك 🎤</button>
-                </div>
-                <div style="font-size:12px; color:#aaa; margin-bottom:6px;">أعضاء الكلان:</div>
-                <div id="my-clan-members"></div>
-                <button class="btn-xs btn-r" style="width:100%; margin-top:8px;" onclick="leaveClan()">مغادرة الكلان</button>
-            </div>
-
-            <!-- البحث في لائحة الكلانات -->
-            <div id="browse-clans-section">
-                <input type="text" id="search-clan-input" placeholder="قلب على كلان..." onkeyup="renderClansList()">
-                <div id="clans-list-container"></div>
-            </div>
-
-            <button class="btn-xs btn-r" style="width:100%; margin-top:15px; padding:10px;" onclick="closeClanModal()">إغلاق</button>
+            <button class="btn-close" onclick="closeClan()" id="lbl-close">إغلاق</button>
         </div>
     </div>
 
     <script>
-        // ================= 1. نظام اللغات الشامل =================
-        const translations = {
-            darija: { attack: "ضرب", steal: "سرقة", car: "سيارة", clan: "كلان", killFirst: "قتل الحراس الأول!", stoleCash: "سرقتي +100 💵!", stoleCoins: "سرقتي +10 🪙!", dead: "مـتّي! عاود من جديد", sendMoney: "تحويل 50 💵", block: "بلوكي اللاعب 🚫" },
-            ar: { attack: "هجوم", steal: "سرقة", car: "سيارة", clan: "كلان", killFirst: "اقضِ على الحراس أولاً!", stoleCash: "تمت سرقة +100 💵!", stoleCoins: "تمت سرقة +10 🪙!", dead: "لقد خسرت! إعادة الإحياء", sendMoney: "تحويل 50 💵", block: "حظر اللاعب 🚫" },
-            fr: { attack: "Frapper", steal: "Voler", car: "Voiture", clan: "Clan", killFirst: "Tuez les gardes d'abord!", stoleCash: "Volé +100 💵!", stoleCoins: "Volé +10 🪙!", dead: "Vous êtes mort!", sendMoney: "Envoyer 50 💵", block: "Bloquer 🚫" },
-            en: { attack: "Attack", steal: "Steal", car: "Car", clan: "Clan", killFirst: "Kill guards first!", stoleCash: "Stole +100 💵!", stoleCoins: "Stole +10 🪙!", dead: "You died! Respawning...", sendMoney: "Send 50 💵", block: "Block 🚫" },
-            es: { attack: "Atacar", steal: "Robar", car: "Coche", clan: "Clan", killFirst: "¡Mata a los guardias!", stoleCash: "¡Robaste +100 💵!", stoleCoins: "¡Robaste +10 🪙!", dead: "¡Moriste!", sendMoney: "Enviar 50 💵", block: "Bloquear 🚫" },
-            tr: { attack: "Vur", steal: "Çal", car: "Araba", clan: "Klan", killFirst: "Önce korumaları öldür!", stoleCash: "+100 💵 çalındı!", stoleCoins: "+10 🪙 çalındı!", dead: "Öldün!", sendMoney: "50 💵 Gönder", block: "Engelle 🚫" }
+        // ================= الترجمة الكاملة للواجهة والأزرار =================
+        const LANGS = {
+            darija: {
+                hit: "ضرب", rob: "سرقة", drive: "سيارة", clan: "الكلان",
+                clanTitle: "🛡️ الكلان والروبوتات",
+                clanSub: "ختار واحد من هاد 3 كلانات باش يدخلوا معاك روبوتات يعاونوك فاللعب",
+                join: "انضمام", joined: "دخلتي للكلان! الروبوتات كيعاونوك دابا",
+                close: "إغلاق", needGuards: "خاصك تقتل الحراس الأول عاد تسرق!",
+                robCash: "سرقتي +100 💵!", robCoins: "سرقتي +10 🪙!",
+                respawn: "نزل ليك الـ HP للصفر! رجعتي لبلاصتك"
+            },
+            ar: {
+                hit: "هجوم", rob: "سرقة", drive: "سيارة", clan: "الكلان",
+                clanTitle: "🛡️ الكلان والروبوتات",
+                clanSub: "اختر أحد هذه الكلانات الـ 3 لينضم معك روبوتات يساعدونك في اللعب",
+                join: "انضمام", joined: "انضممت للكلان! الروبوتات تساعدك الآن",
+                close: "إغلاق", needGuards: "اقضِ على الحراس أولاً قبل السرقة!",
+                robCash: "تمت السرقة +100 💵!", robCoins: "تمت السرقة +10 🪙!",
+                respawn: "انتهت طاقتك! تمت إعادة إحيائك"
+            },
+            fr: {
+                hit: "Frapper", rob: "Voler", drive: "Voiture", clan: "Clan",
+                clanTitle: "🛡️ Clan & Bots",
+                clanSub: "Choisis l'un des 3 clans pour avoir des bots alliés avec toi",
+                join: "Rejoindre", joined: "Clan rejoint ! Les bots t'aident",
+                close: "Fermer", needGuards: "Élimine les gardes avant de voler !",
+                robCash: "Vol réussi +100 💵 !", robCoins: "Vol réussi +10 🪙 !",
+                respawn: "HP à 0 ! Réapparition..."
+            },
+            en: {
+                hit: "Hit", rob: "Steal", drive: "Car", clan: "Clan",
+                clanTitle: "🛡️ Clan & Bots",
+                clanSub: "Pick one of these 3 clans to spawn bot teammates that help you",
+                join: "Join", joined: "Joined clan! Bots are helping you now",
+                close: "Close", needGuards: "Defeat the guards before stealing!",
+                robCash: "Stole +100 💵!", robCoins: "Stole +10 🪙!",
+                respawn: "Out of HP! Respawning..."
+            },
+            es: {
+                hit: "Golpear", rob: "Robar", drive: "Coche", clan: "Clan",
+                clanTitle: "🛡️ Clan y Bots",
+                clanSub: "Elige uno de estos 3 clanes para tener bots aliados",
+                join: "Unirse", joined: "¡Te uniste al clan! Los bots te ayudan",
+                close: "Cerrar", needGuards: "¡Elimina a los guardias antes de robar!",
+                robCash: "¡Robaste +100 💵!", robCoins: "¡Robaste +10 🪙!",
+                respawn: "¡Sin vida! Reapareciendo..."
+            },
+            tr: {
+                hit: "Vur", rob: "Çal", drive: "Araba", clan: "Klan",
+                clanTitle: "🛡️ Klan ve Botlar",
+                clanSub: "Sana yardım edecek bot takım arkadaşları için 3 klandan birini seç",
+                join: "Katıl", joined: "Klana katıldın! Botlar yardım ediyor",
+                close: "Kapat", needGuards: "Çalmadan önce korumaları yen!",
+                robCash: "+100 💵 çalındı!", robCoins: "+10 🪙 çalındı!",
+                respawn: "Can bitti! Yeniden doğuyorsun..."
+            }
         };
-        let lang = 'darija';
 
-        function setLanguage(l) {
-            lang = l;
-            document.getElementById('txt-attack').innerText = translations[l].attack;
-            document.getElementById('txt-steal').innerText = translations[l].steal;
-            document.getElementById('txt-car').innerText = translations[l].car;
-            document.getElementById('txt-clan').innerText = translations[l].clan;
-            document.getElementById('txt-send-money').innerText = translations[l].sendMoney;
-            document.getElementById('txt-block').innerText = translations[l].block;
+        let curLang = 'darija';
+        function applyLanguage(code) {
+            curLang = code;
+            const t = LANGS[code] || LANGS.darija;
+            document.getElementById('lbl-hit').innerText = t.hit;
+            document.getElementById('lbl-rob').innerText = t.rob;
+            document.getElementById('lbl-drive').innerText = t.drive;
+            document.getElementById('lbl-clan').innerText = t.clan;
+            document.getElementById('lbl-clan-title').innerText = t.clanTitle;
+            document.getElementById('lbl-clan-sub').innerText = t.clanSub;
+            document.getElementById('lbl-join-1').innerText = t.join;
+            document.getElementById('lbl-join-2').innerText = t.join;
+            document.getElementById('lbl-join-3').innerText = t.join;
+            document.getElementById('lbl-close').innerText = t.close;
         }
 
-        function toast(msg) {
-            const el = document.getElementById('toast');
+        function notify(msg) {
+            const el = document.getElementById('banner');
             el.innerText = msg;
             el.style.display = 'block';
-            setTimeout(() => el.style.display = 'none', 2500);
+            clearTimeout(notify._t);
+            notify._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
         }
 
-        // ================= 2. تسجيل الدخول وحفظ البيانات =================
-        let playerData = {
-            email: '', name: 'Player1', hp: 100, cash: 500, coins: 50,
-            weaponIdx: 0, clan: null, blocked: []
+        // ================= الحسابات وحفظ التقدم =================
+        const WEAPONS = [
+            { label: "W1 (15)", dmg: 15 },
+            { label: "W2 (20)", dmg: 20 },
+            { label: "W3 (50)", dmg: 50 }
+        ];
+
+        let state = {
+            email: "",
+            hp: 100,
+            cash: 500,
+            coins: 50,
+            weapIdx: 0,
+            clan: null,
+            x: 0,
+            z: 0
         };
-        const weapons = [
-            { name: 'W1 (15)', dmg: 15 },
-            { name: 'W2 (20)', dmg: 20 },
-            { name: 'W3 (50)', dmg: 50 }
-        ];
 
-        function toggleReset(show) {
-            document.getElementById('login-form').style.display = show ? 'none' : 'block';
-            document.getElementById('reset-form').style.display = show ? 'block' : 'none';
+        function switchAuthView(forgot) {
+            document.getElementById('login-view').style.display = forgot ? 'none' : 'block';
+            document.getElementById('forgot-view').style.display = forgot ? 'block' : 'none';
         }
 
-        function resetCode() {
-            const em = document.getElementById('reset-email').value;
-            const pw = document.getElementById('reset-pass').value;
-            if (!em || !pw) return toast("عمر الخانات كاملين!");
-            localStorage.setItem('bzt_pass_' + em, pw);
-            toast("تم تحديث الكود بنجاح!");
-            toggleReset(false);
+        function handleReset() {
+            const em = document.getElementById('forgot-email').value.trim();
+            const pw = document.getElementById('forgot-pass').value;
+            if (!em || !pw) return notify("عمر الإيميل والكود الجديد");
+            localStorage.setItem("bzt_code_" + em, pw);
+            notify("تبدل الكود بنجاح ✓");
+            switchAuthView(false);
         }
 
-        function login() {
-            const em = document.getElementById('email-in').value.trim();
-            const nm = document.getElementById('name-in').value.trim() || 'Zaize';
-            const pw = document.getElementById('pass-in').value;
-            if (!em || !pw) return toast("دخل الإيميل والكود!");
+        function handleLogin() {
+            const em = document.getElementById('login-email').value.trim();
+            const pw = document.getElementById('login-pass').value;
+            if (!em || !pw) return notify("دخل الإيميل والكود السري");
 
-            const savedPass = localStorage.getItem('bzt_pass_' + em);
-            if (savedPass && savedPass !== pw) return toast("الكود غالط! جرب Oublié le code");
-            localStorage.setItem('bzt_pass_' + em, pw);
+            const savedCode = localStorage.getItem("bzt_code_" + em);
+            if (savedCode && savedCode !== pw) return notify("الكود غالط! جرب Oublié le code");
+            localStorage.setItem("bzt_code_" + em, pw);
 
-            const savedState = localStorage.getItem('bzt_save_' + em);
+            const savedState = localStorage.getItem("bzt_state_" + em);
             if (savedState) {
-                playerData = JSON.parse(savedState);
-            } else {
-                playerData.email = em;
-                playerData.name = nm;
+                state = Object.assign(state, JSON.parse(savedState));
             }
+            state.email = em;
 
-            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'none';
             document.getElementById('hud').style.display = 'flex';
-            document.getElementById('controls').style.display = 'flex';
-            document.getElementById('joystick-zone').style.display = 'block';
-            updateUI();
-            init3D();
+            document.getElementById('action-pad').style.display = 'flex';
+            document.getElementById('joystick-area').style.display = 'block';
+
+            syncHud();
+            startWorld();
         }
 
-        function saveProgress() {
-            if (playerData.email) {
-                localStorage.setItem('bzt_save_' + playerData.email, JSON.stringify(playerData));
+        function syncHud() {
+            document.getElementById('hud-hp').innerText = Math.max(0, Math.round(state.hp));
+            document.getElementById('hud-cash').innerText = state.cash;
+            document.getElementById('hud-coins').innerText = state.coins;
+            document.getElementById('hud-weap').innerText = WEAPONS[state.weapIdx].label;
+            if (state.email) {
+                localStorage.setItem("bzt_state_" + state.email, JSON.stringify(state));
             }
         }
 
-        function updateUI() {
-            document.getElementById('val-hp').innerText = Math.max(0, playerData.hp);
-            document.getElementById('val-cash').innerText = playerData.cash;
-            document.getElementById('val-coins').innerText = playerData.coins;
-            document.getElementById('val-weapon').innerText = weapons[playerData.weaponIdx].name;
-            saveProgress();
+        function switchWeapon() {
+            state.weapIdx = (state.weapIdx + 1) % WEAPONS.length;
+            syncHud();
         }
 
-        function cycleWeapon() {
-            playerData.weaponIdx = (playerData.weaponIdx + 1) % weapons.length;
-            updateUI();
+        // ================= الكلان والروبوتات المعاونة =================
+        function openClan() { document.getElementById('clan-modal').style.display = 'flex'; }
+        function closeClan() { document.getElementById('clan-modal').style.display = 'none'; }
+
+        function joinClan(clanName) {
+            state.clan = clanName;
+            syncHud();
+            spawnAllyBots();
+            closeClan();
+            notify(LANGS[curLang].joined);
         }
 
-        // ================= 3. نظام الكلانات والأونلاين =================
-        let allClans = [
-            {
-                name: "BZT Legends",
-                members: [
-                    { name: "Zaize_Pro", coins: 450, online: true },
-                    { name: "Atlas_King", coins: 310, online: true }
-                ]
-            },
-            {
-                name: "Casa Warriors",
-                members: [
-                    { name: "Yassine_VT", coins: 220, online: false },
-                    { name: "Omar_99", coins: 180, online: true }
-                ]
-            }
-        ];
+        // ================= عالم 3D، الحراس، الروبوتات والسرقة =================
+        let scene, camera, renderer, player;
+        let shops = [], guards = [], allyBots = [], cars = [];
+        let nearbyShop = null, nearbyCar = null, drivingCar = null;
+        let keys = {}, joyDir = { x: 0, z: 0 };
 
-        function openClanModal() {
-            document.getElementById('clan-modal').style.display = 'flex';
-            const info = document.getElementById('clan-info-text');
-            const createSec = document.getElementById('create-clan-section');
-            const myClanSec = document.getElementById('my-clan-section');
-            const browseSec = document.getElementById('browse-clans-section');
-
-            if (playerData.clan) {
-                info.innerText = "راك منضم لكلان! تقدر تدخل أونلاين وتفتح المايك مع صحابك.";
-                createSec.style.display = 'none';
-                browseSec.style.display = 'none';
-                myClanSec.style.display = 'block';
-                document.getElementById('my-clan-title').innerText = "🛡️ " + playerData.clan;
-                renderMyClanMembers();
-            } else {
-                myClanSec.style.display = 'none';
-                browseSec.style.display = 'block';
-                if (playerData.coins >= 200) {
-                    info.innerText = "مبروك! وصلتي لـ 200 كوينز، تقدر تصاوب كلان خاص بك دابا:";
-                    createSec.style.display = 'block';
-                } else {
-                    info.innerText = `جمع 200 كوينز باش تكريي كلان (عندك دابا ${playerData.coins} 🪙) أو دخل لكلان واجد:`;
-                    createSec.style.display = 'none';
-                }
-                renderClansList();
-            }
-        }
-
-        function closeClanModal() { document.getElementById('clan-modal').style.display = 'none'; }
-
-        function createNewClan() {
-            const cName = document.getElementById('clan-name-input').value.trim();
-            if (!cName || playerData.coins < 200) return;
-            playerData.coins -= 200;
-            playerData.clan = cName;
-            allClans.push({
-                name: cName,
-                members: [{ name: playerData.name, coins: playerData.coins, online: true }]
-            });
-            updateUI();
-            openClanModal();
-            toast("تم إنشاء كلان " + cName + "!");
-        }
-
-        function joinExistingClan(cName) {
-            playerData.clan = cName;
-            const c = allClans.find(x => x.name === cName);
-            if (c && !c.members.some(m => m.name === playerData.name)) {
-                c.members.push({ name: playerData.name, coins: playerData.coins, online: true });
-            }
-            updateUI();
-            openClanModal();
-            toast("دخلتي لكلان " + cName);
-        }
-
-        function leaveClan() {
-            playerData.clan = null;
-            document.getElementById('btn-mic').style.display = 'none';
-            updateUI();
-            openClanModal();
-        }
-
-        function renderClansList() {
-            const q = document.getElementById('search-clan-input').value.toLowerCase();
-            const container = document.getElementById('clans-list-container');
-            container.innerHTML = '';
-            allClans.filter(c => c.name.toLowerCase().includes(q)).forEach(c => {
-                const totalCoins = c.members.reduce((acc, m) => acc + m.coins, 0);
-                container.innerHTML += `
-                    <div class="card-item">
-                        <div>
-                            <strong>🛡️ ${c.name}</strong><br>
-                            <small style="color:#aaa;">الأعضاء: ${c.members.length} | مجموع المجوهرات: ${totalCoins} 🪙</small>
-                        </div>
-                        <button class="btn-xs btn-g" onclick="joinExistingClan('${c.name}')">انضمام</button>
-                    </div>
-                `;
-            });
-        }
-
-        function renderMyClanMembers() {
-            const c = allClans.find(x => x.name === playerData.clan);
-            const container = document.getElementById('my-clan-members');
-            container.innerHTML = '';
-            if (!c) return;
-            c.members.forEach(m => {
-                container.innerHTML += `
-                    <div class="card-item">
-                        <span>${m.online ? '🟢' : '⚪'} <strong>${m.name}</strong></span>
-                        <span style="color:#f1c40f;">${m.coins} 🪙</span>
-                    </div>
-                `;
-            });
-        }
-
-        // تفعيل وضع الأونلاين والمايك للكلان
-        let micActive = false;
-        let onlinePlayers3D = [];
-
-        function startClanOnline() {
-            closeClanModal();
-            document.getElementById('btn-mic').style.display = 'flex';
-            toast("دخلتي أونلاين مع الكلان! المايك مفتوح 🎤");
-            // إضافة أعضاء الكلان كشخصيات 3D فالعالم حدانا
-            if (onlinePlayers3D.length === 0) {
-                spawnClanMate3D("Atlas_King", 6, 6);
-                spawnClanMate3D("Omar_99", -8, 5);
-            }
-        }
-
-        function toggleMic() {
-            micActive = !micActive;
-            const btn = document.getElementById('btn-mic');
-            if (micActive) {
-                btn.classList.remove('muted');
-                toast("المايك خدام: كتسمع وتهضر مع الكلان 🔊");
-            } else {
-                btn.classList.add('muted');
-                toast("المايك مسدود 🔇");
-            }
-        }
-
-        // ================= 4. عالم 3D (Three.js) والحراس والسرقة =================
-        let scene, camera, renderer, playerMesh;
-        let buildings = [], guards = [], cars = [], bullets = [];
-        let inCar = false, activeCar = null;
-        let nearBuilding = null, nearCar = null, nearOnlinePlayer = null;
-        let keys = {}, joyVec = { x: 0, z: 0 };
-
-        function init3D() {
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x87ceeb);
-            scene.fog = new THREE.Fog(0x87ceeb, 40, 160);
-
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            renderer = new THREE.WebGLRenderer({ antialias: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            document.getElementById('game-container').appendChild(renderer.domElement);
-
-            // إضاءة
-            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-            scene.add(ambient);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-            dirLight.position.set(30, 50, 20);
-            scene.add(dirLight);
-
-            // أرضية خضراء وشوارع
-            const ground = new THREE.Mesh(
-                new THREE.PlaneGeometry(300, 300),
-                new THREE.MeshLambertMaterial({ color: 0x2ecc71 })
+        function makeChar(headHex, bodyHex) {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 1.8, 0.8),
+                new THREE.MeshLambertMaterial({ color: bodyHex })
             );
-            ground.rotation.x = -Math.PI / 2;
-            scene.add(ground);
-
-            // اللاعب
-            playerMesh = createCharacterMesh(0xf1c40f, 0x2980b9);
-            scene.add(playerMesh);
-
-            // إنشاء المحلات (محلات كاش ومحلات كوينز)
-            createShop(-20, -20, 0x2980b9, 'cash', 'Bank Cash (+100 💵)');
-            createShop(25, -20, 0x8e44ad, 'coins', 'Crypto Vault (+10 🪙)');
-            createShop(-20, 25, 0xd35400, 'cash', 'Supermarket (+100 💵)');
-            createShop(25, 25, 0x16a085, 'coins', 'Gold Shop (+10 🪙)');
-
-            // إنشاء السيارات (بدون شعارات)
-            createCarMesh(8, -10, 0xe74c3c);
-            createCarMesh(-10, 10, 0x3498db);
-            createCarMesh(12, 15, 0xf39c12);
-
-            setupControls();
-            animate();
-        }
-
-        function createCharacterMesh(headColor, bodyColor) {
-            const group = new THREE.Group();
-            const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 0.8), new THREE.MeshLambertMaterial({ color: bodyColor }));
             body.position.y = 0.9;
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), new THREE.MeshLambertMaterial({ color: headColor }));
+            const head = new THREE.Mesh(
+                new THREE.BoxGeometry(0.9, 0.9, 0.9),
+                new THREE.MeshLambertMaterial({ color: headHex })
+            );
             head.position.y = 2.25;
-            group.add(body, head);
-            return group;
+            g.add(body, head);
+            return g;
         }
 
-        function createShop(x, z, color, rewardType, label) {
-            const shopGroup = new THREE.Group();
-            const building = new THREE.Mesh(new THREE.BoxGeometry(10, 8, 10), new THREE.MeshLambertMaterial({ color: color }));
-            building.position.y = 4;
-            // باب المحل بإطار أخضر
-            const door = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.5, 0.4), new THREE.MeshBasicMaterial({ color: 0x111111 }));
-            door.position.set(0, 1.75, 5.1);
-            const frame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 3.8, 0.2), new THREE.MeshBasicMaterial({ color: 0x00ff88 }));
-            frame.position.set(0, 1.9, 5.05);
-
-            shopGroup.add(building, frame, door);
-            shopGroup.position.set(x, 0, z);
-            scene.add(shopGroup);
-
-            const shopObj = { x, z, doorX: x, doorZ: z + 6.5, rewardType, label };
-            buildings.push(shopObj);
-
-            // إضافة حارسين مسلحين قدام الباب
-            spawnGuard(x - 2.5, z + 7, shopObj);
-            spawnGuard(x + 2.5, z + 7, shopObj);
+        function addGuard(x, z, shopObj) {
+            const mesh = makeChar(0x1e293b, 0xdc2626);
+            mesh.position.set(x, 0, z);
+            scene.add(mesh);
+            guards.push({ mesh, hp: 60, shop: shopObj, hitTimer: 0, baseX: x, baseZ: z });
         }
 
-        function spawnGuard(x, z, shopObj) {
-            const gMesh = createCharacterMesh(0x34495e, 0xc0392b);
-            // سلاح الحارس
-            const gun = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 1.2), new THREE.MeshBasicMaterial({ color: 0x000000 }));
-            gun.position.set(0.7, 1.4, 0.6);
-            gMesh.add(gun);
-            gMesh.position.set(x, 0, z);
-            scene.add(gMesh);
+        function spawnAllyBots() {
+            allyBots.forEach(b => scene.remove(b.mesh));
+            allyBots = [];
+            if (!state.clan || !scene) return;
 
-            guards.push({ mesh: gMesh, hp: 60, shop: shopObj, shootTimer: 0 });
+            const offsets = [[-3, -2], [3, -2]];
+            offsets.forEach(([ox, oz]) => {
+                const mesh = makeChar(0x38bdf8, 0x16a34a);
+                mesh.position.set(player.position.x + ox, 0, player.position.z + oz);
+                scene.add(mesh);
+                allyBots.push({ mesh, ox, oz, atkTimer: 0 });
+            });
         }
 
-        function createCarMesh(x, z, color) {
+        function addShop(x, z, colorHex, rewardType) {
+            const group = new THREE.Group();
+            const wall = new THREE.Mesh(
+                new THREE.BoxGeometry(10, 7, 10),
+                new THREE.MeshLambertMaterial({ color: colorHex })
+            );
+            wall.position.y = 3.5;
+
+            const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(2.8, 3.6, 0.2),
+                new THREE.MeshBasicMaterial({ color: 0x22c55e })
+            );
+            frame.position.set(0, 1.8, 5.05);
+
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(2.3, 3.3, 0.35),
+                new THREE.MeshBasicMaterial({ color: 0x0f172a })
+            );
+            door.position.set(0, 1.65, 5.12);
+
+            group.add(wall, frame, door);
+            group.position.set(x, 0, z);
+            scene.add(group);
+
+            const shopObj = { x, z, doorX: x, doorZ: z + 6.3, rewardType };
+            shops.push(shopObj);
+
+            // حارسين قدام باب كل محل
+            addGuard(x - 2.4, z + 7.2, shopObj);
+            addGuard(x + 2.4, z + 7.2, shopObj);
+        }
+
+        function addCar(x, z, colorHex) {
             const car = new THREE.Group();
-            const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1, 4.5), new THREE.MeshLambertMaterial({ color: color }));
-            chassis.position.y = 0.7;
-            const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 2.4), new THREE.MeshLambertMaterial({ color: 0x222222 }));
-            cabin.position.set(0, 1.5, -0.3);
-            car.add(chassis, cabin);
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(2.5, 0.95, 4.4),
+                new THREE.MeshLambertMaterial({ color: colorHex })
+            );
+            body.position.y = 0.65;
+            const roof = new THREE.Mesh(
+                new THREE.BoxGeometry(2.0, 0.75, 2.2),
+                new THREE.MeshLambertMaterial({ color: 0x1e293b })
+            );
+            roof.position.set(0, 1.4, -0.2);
+            car.add(body, roof);
             car.position.set(x, 0, z);
             scene.add(car);
             cars.push(car);
         }
 
-        function spawnClanMate3D(name, offsetX, offsetZ) {
-            const mesh = createCharacterMesh(0x00ff88, 0x8e44ad);
-            mesh.position.set(playerMesh.position.x + offsetX, 0, playerMesh.position.z + offsetZ);
-            scene.add(mesh);
-            onlinePlayers3D.push({ name, mesh, blocked: false });
+        function startWorld() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x7dd3fc);
+            scene.fog = new THREE.Fog(0x7dd3fc, 45, 165);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 600);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.getElementById('game-canvas-wrap').appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+            sun.position.set(25, 45, 20);
+            scene.add(sun);
+
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(280, 280),
+                new THREE.MeshLambertMaterial({ color: 0x16a34a })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            scene.add(ground);
+
+            player = makeChar(0xfacc15, 0x2563eb);
+            player.position.set(state.x || 0, 0, state.z || 0);
+            scene.add(player);
+
+            // محلات للكاش (+100) ومحلات للكوينز (+10)
+            addShop(-22, -22, 0x2563eb, 'cash');
+            addShop(24, -22, 0x7c3aed, 'coins');
+            addShop(-22, 24, 0xea580c, 'cash');
+            addShop(24, 24, 0x0d9488, 'coins');
+
+            // 3 أنواع طوموبيلات بلا شعارات
+            addCar(8, -8, 0xef4444);
+            addCar(-9, 9, 0x3b82f6);
+            addCar(11, 14, 0xf59e0b);
+
+            if (state.clan) spawnAllyBots();
+
+            bindInputs();
+            loop();
         }
 
-        // ================= 5. التحكم (Joystick + Keyboard) =================
-        function setupControls() {
+        function bindInputs() {
             window.addEventListener('keydown', e => {
                 keys[e.key.toLowerCase()] = true;
-                if (e.code === 'Space') attackAction();
-                if (e.key.toLowerCase() === 'e') stealAction();
-                if (e.key.toLowerCase() === 'f') carAction();
+                if (e.code === 'Space') doAttack();
+                if (e.key.toLowerCase() === 'e') doRobbery();
+                if (e.key.toLowerCase() === 'f') doToggleCar();
             });
-            window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+            window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-            const zone = document.getElementById('joystick-zone');
-            const knob = document.getElementById('joystick-knob');
-            let active = false;
+            const area = document.getElementById('joystick-area');
+            const stick = document.getElementById('joystick-stick');
+            let dragging = false;
 
-            zone.addEventListener('touchstart', e => { active = true; moveJoy(e.touches[0]); });
-            zone.addEventListener('touchmove', e => { if (active) { e.preventDefault(); moveJoy(e.touches[0]); } });
-            zone.addEventListener('touchend', () => {
-                active = false; joyVec = { x: 0, z: 0 };
-                knob.style.transform = `translate(0px, 0px)`;
+            area.addEventListener('touchstart', e => { dragging = true; moveStick(e.touches[0]); });
+            area.addEventListener('touchmove', e => {
+                if (!dragging) return;
+                e.preventDefault();
+                moveStick(e.touches[0]);
+            });
+            area.addEventListener('touchend', () => {
+                dragging = false;
+                joyDir = { x: 0, z: 0 };
+                stick.style.transform = 'translate(0px, 0px)';
             });
 
-            function moveJoy(t) {
-                const rect = zone.getBoundingClientRect();
+            function moveStick(touch) {
+                const rect = area.getBoundingClientRect();
                 const cx = rect.left + rect.width / 2;
                 const cy = rect.top + rect.height / 2;
-                let dx = t.clientX - cx;
-                let dy = t.clientY - cy;
+                let dx = touch.clientX - cx;
+                let dy = touch.clientY - cy;
+                const maxR = 36;
                 const dist = Math.hypot(dx, dy);
-                const max = 35;
-                if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
-                knob.style.transform = `translate(${dx}px, ${dy}px)`;
-                joyVec.x = dx / max;
-                joyVec.z = dy / max;
+                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                stick.style.transform = `translate(${dx}px, ${dy}px)`;
+                joyDir.x = dx / maxR;
+                joyDir.z = dy / maxR;
             }
         }
 
-        // ================= 6. الأكشن (الضرب، السرقة، السيارة، التفاعل) =================
-        function attackAction() {
-            const dmg = weapons[playerData.weaponIdx].dmg;
-            guards.forEach((g, idx) => {
-                if (playerMesh.position.distanceTo(g.mesh.position) < 4.5) {
+        function doAttack() {
+            const dmg = WEAPONS[state.weapIdx].dmg;
+            for (let i = guards.length - 1; i >= 0; i--) {
+                const g = guards[i];
+                if (player.position.distanceTo(g.mesh.position) < 4.5) {
                     g.hp -= dmg;
-                    toast(`ضربتي الحارس (-${dmg} HP)`);
                     if (g.hp <= 0) {
                         scene.remove(g.mesh);
-                        guards.splice(idx, 1);
-                        playerData.cash += 25;
-                        updateUI();
-                        toast("قضيتي على الحارس! +25 💵");
+                        guards.splice(i, 1);
+                        state.cash += 25;
+                        syncHud();
+                        notify("+25 💵");
                     }
                 }
-            });
+            }
         }
 
-        function stealAction() {
-            if (!nearBuilding) return;
-            const guardsLeft = guards.some(g => g.shop === nearBuilding);
-            if (guardsLeft) {
-                toast(translations[lang].killFirst);
-                return;
+        function doRobbery() {
+            if (!nearbyShop) return;
+            const aliveHere = guards.some(g => g.shop === nearbyShop);
+            if (aliveHere) {
+                return notify(LANGS[curLang].needGuards);
             }
-
-            if (nearBuilding.rewardType === 'cash') {
-                playerData.cash += 100;
-                toast(translations[lang].stoleCash);
+            if (nearbyShop.rewardType === 'cash') {
+                state.cash += 100;
+                notify(LANGS[curLang].robCash);
             } else {
-                playerData.coins += 10;
-                toast(translations[lang].stoleCoins);
+                state.coins += 10;
+                notify(LANGS[curLang].robCoins);
             }
-            updateUI();
+            syncHud();
 
-            // إعادة رسبنة الحراس بعد 20 ثانية
-            const targetShop = nearBuilding;
+            const target = nearbyShop;
             setTimeout(() => {
-                if (!guards.some(g => g.shop === targetShop)) {
-                    spawnGuard(targetShop.x - 2, targetShop.z + 7, targetShop);
-                    spawnGuard(targetShop.x + 2, targetShop.z + 7, targetShop);
+                if (!guards.some(g => g.shop === target)) {
+                    addGuard(target.x - 2.2, target.z + 7.2, target);
+                    addGuard(target.x + 2.2, target.z + 7.2, target);
                 }
-            }, 20000);
+            }, 18000);
         }
 
-        function carAction() {
-            if (inCar) {
-                inCar = false;
-                playerMesh.visible = true;
-                playerMesh.position.x += 2.5;
-                activeCar = null;
-            } else if (nearCar) {
-                inCar = true;
-                activeCar = nearCar;
-                playerMesh.visible = false;
+        function doToggleCar() {
+            if (drivingCar) {
+                drivingCar = null;
+                player.visible = true;
+                player.position.x += 2.2;
+            } else if (nearbyCar) {
+                drivingCar = nearbyCar;
+                player.visible = false;
             }
         }
 
-        function sendMoneyToNear() {
-            if (!nearOnlinePlayer) return;
-            if (playerData.cash >= 50) {
-                playerData.cash -= 50;
-                updateUI();
-                toast(`صيفطتي 50 💵 لـ ${nearOnlinePlayer.name}`);
-            } else {
-                toast("ما عندكش كاش كافي!");
-            }
+        function respawnPlayer() {
+            notify(LANGS[curLang].respawn);
+            state.hp = 100;
+            player.position.set(0, 0, 0);
+            syncHud();
         }
 
-        function blockNearPlayer() {
-            if (!nearOnlinePlayer) return;
-            nearOnlinePlayer.blocked = true;
-            scene.remove(nearOnlinePlayer.mesh);
-            document.getElementById('nearby-player-menu').style.display = 'none';
-            toast(`تم بلوك ${nearOnlinePlayer.name} 🚫`);
-        }
-
-        // ================= 7. الحلقة الرئيسية للعبة والذكاء الاصطناعي =================
         const miniCanvas = document.getElementById('minimap');
         const miniCtx = miniCanvas.getContext('2d');
 
-        function animate() {
-            requestAnimationFrame(animate);
+        function renderMinimap() {
+            miniCtx.clearRect(0, 0, 104, 104);
+            const span = 75;
+            const mapCoord = v => ((v + span) / (span * 2)) * 104;
 
-            // حركة اللاعب (كيبورد + جويستيك)
-            let vx = joyVec.x;
-            let vz = joyVec.z;
-            if (keys['w'] || keys['arrowup']) vz = -1;
-            if (keys['s'] || keys['arrowdown']) vz = 1;
-            if (keys['a'] || keys['arrowleft']) vx = -1;
-            if (keys['d'] || keys['arrowright']) vx = 1;
-
-            const speed = inCar ? 0.45 : 0.22;
-            if (vx !== 0 || vz !== 0) {
-                const len = Math.hypot(vx, vz);
-                vx = (vx / len) * speed;
-                vz = (vz / len) * speed;
-
-                if (inCar && activeCar) {
-                    activeCar.position.x += vx;
-                    activeCar.position.z += vz;
-                    activeCar.rotation.y = Math.atan2(vx, vz);
-                    playerMesh.position.copy(activeCar.position);
-                } else {
-                    playerMesh.position.x += vx;
-                    playerMesh.position.z += vz;
-                    playerMesh.rotation.y = Math.atan2(vx, vz);
-                }
-            }
-
-            // الكاميرا كتبع اللاعب
-            camera.position.set(playerMesh.position.x, playerMesh.position.y + 18, playerMesh.position.z + 22);
-            camera.lookAt(playerMesh.position);
-
-            // التحقق من القرب من المحلات
-            nearBuilding = null;
-            buildings.forEach(b => {
-                if (Math.hypot(playerMesh.position.x - b.doorX, playerMesh.position.z - b.doorZ) < 4.5) {
-                    nearBuilding = b;
-                }
+            shops.forEach(s => {
+                miniCtx.fillStyle = s.rewardType === 'cash' ? '#3b82f6' : '#a855f7';
+                miniCtx.fillRect(mapCoord(s.x) - 5, mapCoord(s.z) - 5, 10, 10);
             });
-            document.getElementById('btn-steal').style.display = nearBuilding ? 'flex' : 'none';
 
-            // التحقق من القرب من السيارات
-            nearCar = null;
-            cars.forEach(c => {
-                if (playerMesh.position.distanceTo(c.position) < 4) nearCar = c;
-            });
-            document.getElementById('btn-car').style.display = (nearCar || inCar) ? 'flex' : 'none';
-
-            // التحقق من القرب من أعضاء الكلان أونلاين (قائمة 3 نقط)
-            nearOnlinePlayer = null;
-            onlinePlayers3D.forEach(p => {
-                if (!p.blocked && playerMesh.position.distanceTo(p.mesh.position) < 5) {
-                    nearOnlinePlayer = p;
-                }
-            });
-            const pMenu = document.getElementById('nearby-player-menu');
-            if (nearOnlinePlayer) {
-                pMenu.style.display = 'block';
-                document.getElementById('near-p-name').innerText = nearOnlinePlayer.name;
-            } else {
-                pMenu.style.display = 'none';
-            }
-
-            // ذكاء الحراس وإطلاق النار
             guards.forEach(g => {
-                const dist = g.mesh.position.distanceTo(playerMesh.position);
-                if (dist < 14) {
-                    g.mesh.lookAt(playerMesh.position);
-                    if (dist > 4) {
-                        const dir = new THREE.Vector3().subVectors(playerMesh.position, g.mesh.position).normalize();
-                        g.mesh.position.addScaledVector(dir, 0.08);
-                    }
-                    g.shootTimer++;
-                    if (g.shootTimer > 55) {
-                        g.shootTimer = 0;
-                        shootBullet(g.mesh.position, playerMesh.position);
-                    }
-                }
+                miniCtx.fillStyle = '#ef4444';
+                miniCtx.fillRect(mapCoord(g.mesh.position.x) - 2, mapCoord(g.mesh.position.z) - 2, 4, 4);
             });
 
-            // حركة الرصاص
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                const b = bullets[i];
-                b.mesh.position.addScaledVector(b.dir, 0.6);
-                b.life--;
-                if (b.mesh.position.distanceTo(playerMesh.position) < 1.5) {
-                    playerData.hp -= 10;
-                    updateUI();
-                    scene.remove(b.mesh);
-                    bullets.splice(i, 1);
-                    if (playerData.hp <= 0) {
-                        toast(translations[lang].dead);
-                        playerData.hp = 100;
-                        playerMesh.position.set(0, 0, 0);
-                        updateUI();
-                    }
-                    continue;
-                }
-                if (b.life <= 0) {
-                    scene.remove(b.mesh);
-                    bullets.splice(i, 1);
-                }
-            }
-
-            drawMinimap();
-            renderer.render(scene, camera);
-        }
-
-        function shootBullet(fromPos, toPos) {
-            const bMesh = new THREE.Mesh(new THREE.SphereGeometry(0.25), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
-            bMesh.position.copy(fromPos);
-            bMesh.position.y = 1.4;
-            scene.add(bMesh);
-            const dir = new THREE.Vector3().subVectors(toPos, fromPos).normalize();
-            bullets.push({ mesh: bMesh, dir, life: 45 });
-        }
-
-        // ================= 8. رسم الخريطة المصغرة Minimap =================
-        function drawMinimap() {
-            miniCtx.clearRect(0, 0, 105, 105);
-            const mapRange = 80; // نطاق الخريطة
-            const toMini = (val) => ((val + mapRange) / (mapRange * 2)) * 105;
-
-            // المحلات
-            buildings.forEach(b => {
-                miniCtx.fillStyle = b.rewardType === 'cash' ? '#3498db' : '#9b59b6';
-                miniCtx.fillRect(toMini(b.x) - 5, toMini(b.z) - 5, 10, 10);
+            allyBots.forEach(b => {
+                miniCtx.fillStyle = '#38bdf8';
+                miniCtx.fillRect(mapCoord(b.mesh.position.x) - 2, mapCoord(b.mesh.position.z) - 2, 4, 4);
             });
 
-            // الحراس
-            miniCtx.fillStyle = '#e74c3c';
-            guards.forEach(g => {
-                miniCtx.fillRect(toMini(g.mesh.position.x) - 2, toMini(g.mesh.position.z) - 2, 4, 4);
-            });
-
-            // اللاعب
-            miniCtx.fillStyle = '#00ff88';
+            miniCtx.fillStyle = '#22c55e';
             miniCtx.beginPath();
-            miniCtx.arc(toMini(playerMesh.position.x), toMini(playerMesh.position.z), 4, 0, Math.PI * 2);
+            miniCtx.arc(mapCoord(player.position.x), mapCoord(player.position.z), 4, 0, Math.PI * 2);
             miniCtx.fill();
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+
+            let mx = joyDir.x;
+            let mz = joyDir.z;
+            if (keys['w'] || keys['arrowup']) mz = -1;
+            if (keys['s'] || keys['arrowdown']) mz = 1;
+            if (keys['a'] || keys['arrowleft']) mx = -1;
+            if (keys['d'] || keys['arrowright']) mx = 1;
+
+            const spd = drivingCar ? 0.44 : 0.22;
+            if (mx !== 0 || mz !== 0) {
+                const len = Math.hypot(mx, mz);
+                const dx = (mx / len) * spd;
+                const dz = (mz / len) * spd;
+
+                if (drivingCar) {
+                    drivingCar.position.x += dx;
+                    drivingCar.position.z += dz;
+                    drivingCar.rotation.y = Math.atan2(dx, dz);
+                    player.position.copy(drivingCar.position);
+                } else {
+                    player.position.x += dx;
+                    player.position.z += dz;
+                    player.rotation.y = Math.atan2(dx, dz);
+                }
+                state.x = Math.round(player.position.x);
+                state.z = Math.round(player.position.z);
+            }
+
+            camera.position.set(player.position.x, player.position.y + 18, player.position.z + 22);
+            camera.lookAt(player.position);
+
+            // التحقق من القرب من المحلات والسيارات
+            nearbyShop = shops.find(s => Math.hypot(player.position.x - s.doorX, player.position.z - s.doorZ) < 4.5) || null;
+            document.getElementById('btn-rob').style.display = nearbyShop ? 'flex' : 'none';
+
+            nearbyCar = cars.find(c => player.position.distanceTo(c.position) < 4.2) || null;
+            document.getElementById('btn-drive').style.display = (nearbyCar || drivingCar) ? 'flex' : 'none';
+
+            // حركة الحراس وهجومهم على اللاعب
+            guards.forEach(g => {
+                if (g.hitTimer > 0) g.hitTimer--;
+                const d = g.mesh.position.distanceTo(player.position);
+                if (d < 12) {
+                    g.mesh.lookAt(player.position);
+                    if (d > 2.4) {
+                        const dir = new THREE.Vector3().subVectors(player.position, g.mesh.position).normalize();
+                        g.mesh.position.addScaledVector(dir, 0.085);
+                    } else if (g.hitTimer === 0) {
+                        state.hp -= 10;
+                        g.hitTimer = 45;
+                        syncHud();
+                        if (state.hp <= 0) respawnPlayer();
+                    }
+                }
+            });
+
+            // حركة الروبوتات المعاونة ومساعدتك ضد الحراس القريبين
+            allyBots.forEach(bot => {
+                if (bot.atkTimer > 0) bot.atkTimer--;
+                const targetX = player.position.x + bot.ox;
+                const targetZ = player.position.z + bot.oz;
+                bot.mesh.position.x += (targetX - bot.mesh.position.x) * 0.08;
+                bot.mesh.position.z += (targetZ - bot.mesh.position.z) * 0.08;
+                bot.mesh.lookAt(player.position);
+
+                if (bot.atkTimer === 0) {
+                    for (let i = guards.length - 1; i >= 0; i--) {
+                        const g = guards[i];
+                        if (bot.mesh.position.distanceTo(g.mesh.position) < 5.5) {
+                            g.hp -= 15;
+                            bot.atkTimer = 35;
+                            if (g.hp <= 0) {
+                                scene.remove(g.mesh);
+                                guards.splice(i, 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+            });
+
+            renderMinimap();
+            renderer.render(scene, camera);
         }
 
         window.addEventListener('resize', () => {
